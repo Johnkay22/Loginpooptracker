@@ -237,6 +237,17 @@ A third mode on the menu card (the ∞ entry). The run never ends and time survi
 ## Build 22: Break Room buttons are gold (made with Claude, Nov 15)
 - Johnny picked gold over the mockup's cyan, so the Break Room's buy buttons, selected weapon, difficulty switch and BACK TO MENU now match the menu, promotion and end screens. Colours only; nothing else changed.
 
+## Build 34: review fixes (made with Claude, Nov 30)
+Fixes from a code review of the live game. Rules that change difficulty are marked.
+- **Extra Hot Sauce shows the real number.** The HUD used to add 10% per bottle; since Build 32 each bottle adds less, so 10 bottles showed +100% while giving +60%. The HUD, the promotion card (now shows what the next bottle adds) and the pause tip use the real figure.
+- **Double Plunge hits as big as it looks (rule change).** Giant plungers are drawn 1.6x, so their reach goes from 12 to 20 past an enemy's edge.
+- **Wrap Sheet is never weaker than level 5 against one target (rule change).** Build 32 slowed the evolved rings to one hit per enemy every 0.55s, which left them at 98 damage a second on a single target, below level 5's 134. Each roll now hits for 75 (was 54), so 136 a second; the 0.55s rate and the weaker push from Build 32 stay, so standing still is still punished.
+- **Minimap moved** to the bottom left, above the weapon strip (the pocket buttons covered it), and only shows while an executive or boss is on the map.
+- **Messages wait their turn.** Rush, boss and executive warnings always show right away; other messages that arrive while one is up wait instead of replacing it (a waiting one older than 4s is dropped). The KO streak line hides while a message is up.
+- **Run-end analytics** now include `killed_by` (worker, runner, guard, exec, middle_manager, boss, boss_slam or none) and `evolutions` (how many weapons evolved). Nothing identifies a player.
+- Leaderboard times are tagged Build 34.
+- Not changed: spawning enemies fully off-screen. On tall phones that means starting them up to ~650 units away instead of 360 to 430, which slows the early game enough to break the evolution pacing test. It needs a retune, so it waits.
+
 ## Build 33: buttons on either side (made with Claude, Nov 24)
 Johnny wanted the option to put the Stink Bomb and pocket buttons on the other side of the screen.
 - **Pause screen:** a "Buttons LEFT | RIGHT" choice under the Sound effects and Music switches. Right is the default. Remembered on the device (`pp-overtime-buttons`) and applied the moment it's tapped, so the change shows behind the pause screen.

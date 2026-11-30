@@ -81,8 +81,8 @@ for(let l=2;l<40;l++){assert.ok(survivalPromotionCost(l)>promotionCost(l),'steep
  assert.equal(new Game(()=>.5,{},0,'plunger',1).kitHeal(),16,'stage mode kits are unchanged');}
 
 // 10. What ended the run is remembered.
-{const g=quiet();g.player.max=100;g.player.hp=5;const e=g.spawn('guard',g.player.x+5,g.player.y);g.step(.05);assert.equal(g.state,'lost');assert.deepEqual(g.killedBy,{type:'guard',boss:false,slam:false});
- const h=quiet();h.t=T-.01;h.step(.05);const boss=bosses(h)[0];boss.x=h.player.x+600;boss.slam={x:h.player.x,y:h.player.y,t:0,fuse:.01,r:100};h.player.max=100;h.player.hp=5;h.step(.05);assert.equal(h.state,'lost');assert.deepEqual(h.killedBy,{type:'exec',boss:true,slam:true});}
+{const g=quiet();g.player.max=100;g.player.hp=5;const e=g.spawn('guard',g.player.x+5,g.player.y);g.step(.05);assert.equal(g.state,'lost');assert.deepEqual(g.killedBy,{type:'guard',boss:false,manager:false,slam:false});
+ const h=quiet();h.t=T-.01;h.step(.05);const boss=bosses(h)[0];boss.x=h.player.x+600;boss.slam={x:h.player.x,y:h.player.y,t:0,fuse:.01,r:100};h.player.max=100;h.player.hp=5;h.step(.05);assert.equal(h.state,'lost');assert.deepEqual(h.killedBy,{type:'exec',boss:true,manager:false,slam:true});}
 
 // 11. Personal best is saved, only beaten by a longer run, and old saves upgrade safely.
 {const p=fresh();assert.equal(p.version,4);assert.equal(p.bestSurvival,0);

@@ -63,7 +63,7 @@ export function tipsFor({endless=false,weapons={},keyboard=false}={}){
   bar,
   tip('kit-growth','kit','First aid kits heal more the longer the run goes.'),
   kitWait,
-  tip('boost','up','Everything maxed? Extra Hot Sauce keeps adding damage, with no limit.'),
+  tip('boost','up','Everything maxed? Extra Hot Sauce keeps adding damage, a little less with each bottle.'),
   perks,
  ]:[
   move,bomb,
