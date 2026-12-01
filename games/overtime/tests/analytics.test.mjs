@@ -47,7 +47,7 @@ const sent=[...app.matchAll(/logEvent\('([a-z_]+)',\{([^}]*)\}\)/g)].map(m=>[m[1
 assert.deepEqual(sent.map(e=>e[0]).sort(),['overtime_board_open','overtime_howto','overtime_run_end','overtime_run_start','overtime_share']);
 const params=Object.fromEntries(sent);
 assert.equal(params.overtime_run_start,'mode:modeName(g.stage),hard:g.difficulty===1');
-assert.equal(params.overtime_run_end,"mode:modeName(g.stage),result:won?'won':'lost',time_band:timeBand(g.t),bosses_beaten:g.bossesBeaten||0");
+assert.equal(params.overtime_run_end,"mode:modeName(g.stage),result:won?'won':'lost',time_band:timeBand(g.t),bosses_beaten:g.bossesBeaten||0,killed_by:killedByName(g.killedBy),evolutions:Object.values(g.weapons).filter(l=>l===6).length");
 assert.equal(params.overtime_howto,'action,first_run:!!howThen,card:howAt+1');
 assert.equal(params.overtime_share,'mode:modeName(g.stage),outcome:how');
 assert.equal(params.overtime_board_open,'signed_in:board.signedIn()');
