@@ -15,7 +15,11 @@ export const SURVIVAL_ID = 10;
 export const SURVIVAL_STAGE = {id: SURVIVAL_ID, endless: true, map: 1, name: 'Survival of the Shittest', subtitle: 'How long can you last?',
    briefing: 'Corporate cancelled the end of your shift. There is no finish line: the office gets tougher every 3 minutes and a boss clocks in each time. Knock out executives for briefcases, and last as long as you can.',
    survival: 180, bossName: 'THE FLOOR MANAGER', bossHP: 8000, bossSpeed: 85, slamRadius: 100, slamCooldown: 4, clear: ''};
-export const MODES = [...STAGES, SURVIVAL_STAGE];
-export function stageFor(id) { return MODES.find(s => s.id === id) || STAGES[0]; }
+// Launch flag: Office Floor and Corporate Lobby stay in the codebase, but the live menu only offers Survival
+// until this is flipped back to true.
+export const LEVEL_MODES_ENABLED = false;
+export const ALL_MODES = [...STAGES, SURVIVAL_STAGE];
+export const MODES = LEVEL_MODES_ENABLED ? ALL_MODES : [SURVIVAL_STAGE];
+export function stageFor(id) { return ALL_MODES.find(s => s.id === id) || STAGES[0]; }
 export function canPlayStage(profile, id) { return id === 1 || id === SURVIVAL_ID || id === 2 && (profile.clearedStages || []).includes(1); }
 export function resultTitle(game) { return game.state === 'won' ? 'Boss defeated. Stage clear.' : 'Herman was overwhelmed.'; }

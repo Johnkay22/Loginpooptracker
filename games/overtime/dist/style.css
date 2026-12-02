@@ -156,6 +156,12 @@
 /* Build 20: the menu's mode picker is a swipe carousel of art cards (Johnny's three cards, text and gold frame
    baked in). The carousel takes whatever height is left, and each card is sized from that height. */
 .sv3-label{text-align:center;margin-top:12px;font:800 12px/1 Inter,Arial,sans-serif;letter-spacing:.34em;text-indent:.34em;color:#f4e9c4}
+/* LEVEL_MODES_ENABLED=false: one Survival card, no mode picker chrome. */
+#start.levels-off .sv3-arrow,#start.levels-off .sv3-dots{display:none}
+#start.levels-off .sv3-label{letter-spacing:.18em;text-indent:.18em}
+#start.levels-off .sv3-carousel{min-height:240px}
+#start.levels-off .sv3-track{padding:0 calc(50cqw - var(--ch)*.42);justify-content:center}
+#start.levels-off .sv3-card{transform:none;opacity:1;pointer-events:none}
 .sv3-carousel{position:relative;flex:1 1 0;min-height:210px;margin:8px -18px 0;container-type:size}
 .sv3-track{position:relative;height:100%;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;--ch:min(100cqh,98cqw);padding:0 calc(50cqw - var(--ch)*.373)}
 .sv3-track::-webkit-scrollbar{display:none}

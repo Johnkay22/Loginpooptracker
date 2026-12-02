@@ -35,7 +35,8 @@ for(const m of read('poo-calculator/index.html').matchAll(/href="\/#([a-z-]+)"/g
 
 // 2. Home game section: right facts, a growing top 10, #1 is Employee of the Month, and a way to the full board.
 const gameSec=home.slice(home.indexOf('id="game"'),home.indexOf('id="token"'));
-assert.ok(gameSec.includes('<li><b>2</b> levels + <b>Survival</b></li>')&&!/\b3<\/b> modes/.test(gameSec),'two levels plus survival, not "3 modes"');
+assert.ok(gameSec.includes('<li><b>Endless</b> survival</li>')&&!/\b3<\/b> modes/.test(gameSec)&&!/2<\/b> levels/.test(gameSec),'survival-only launch copy, not level modes');
+assert.ok(gameSec.includes('fan--solo')&&gameSec.includes('overtime-card-survival.webp')&&!gameSec.includes('overtime-card-office.webp')&&!gameSec.includes('overtime-card-lobby.webp'),'home shows one survival card');
 assert.ok(gameSec.includes('<span>Top 10</span>')&&gameSec.includes('href="games/"'));
 assert.ok(!/href="\/(games|app)/.test(home),'links stay relative, so a preview copy of the site links to itself');
 assert.match(home,/var TOP = 10, MIN_ROWS = 3;/);assert.match(home,/body: JSON\.stringify\(\{ p_limit: TOP \}\)/);
@@ -55,7 +56,8 @@ assert.ok(app.includes('games: document.getElementById("panel-games"),\n        
 assert.ok(app.includes('var TAB_ORDER = ["calculator", "stats", "games", "merch"];'));
 assert.ok(app.includes('if (tabName === "games") loadGamesBoard();'));
 const gp=app.slice(app.indexOf('<section id="panel-games"'),app.indexOf('<section id="panel-merch"'));
-for(const s of ['images/overtime-card-office.webp','images/overtime-card-lobby.webp','images/overtime-card-survival.webp','gamescomingsoong.png','id="gamesBoardRows"','id="gamesBoardGoal"','id="gamesBoardYou"','How to get on the board','href="auth.html"'])assert.ok(gp.includes(s),'games tab has '+s);
+for(const s of ['images/overtime-card-survival.webp','games-fan--solo','gamescomingsoong.png','id="gamesBoardRows"','id="gamesBoardGoal"','id="gamesBoardYou"','How to get on the board','href="auth.html"'])assert.ok(gp.includes(s),'games tab has '+s);
+assert.ok(!gp.includes('overtime-card-office.webp')&&!gp.includes('overtime-card-lobby.webp'),'Games tab shows only the survival card');
 assert.ok(!gp.includes('merch'),'no merch on the Games tab');
 assert.ok(app.slice(app.indexOf('<section id="panel-merch"'),app.indexOf('</section>',app.indexOf('<section id="panel-merch"'))).includes('src="merch%20coming%20soon.png"'));
 for(const f of ['images/overtime-card-office.webp','images/overtime-card-lobby.webp','images/overtime-card-survival.webp','gamescomingsoong.png','merch coming soon.png'])assert.ok(fs.existsSync(path.join(repo,f)),f);

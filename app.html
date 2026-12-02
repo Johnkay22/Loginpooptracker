@@ -4274,6 +4274,8 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
 .games-fan img:nth-child(1){transform:translateX(-118%) rotate(-11deg)}
 .games-fan img:nth-child(2){transform:translateX(18%) rotate(9deg)}
 .games-fan img:nth-child(3){top:0;width:42%;transform:translateX(-50%);z-index:2;box-shadow:0 0 0 2px var(--g-gold),0 18px 34px rgba(0,0,0,.6)}
+.games-fan.games-fan--solo{aspect-ratio:720/965;max-width:16rem;margin:4px auto 14px}
+.games-fan.games-fan--solo img{position:relative;inset:auto;top:auto;left:auto;width:100%;transform:none;border-radius:14px;box-shadow:0 0 0 2px var(--g-gold),0 18px 34px rgba(0,0,0,.6)}
 .games-eyebrow{margin:0;font:700 .68rem/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--g-gold)}
 .games-title{margin:4px 0 0;font-size:clamp(1.8rem,7vw,2.4rem);line-height:1.02;color:#fff;letter-spacing:-.01em}
 .games-title span{color:var(--g-gold);font-style:italic}
@@ -4600,15 +4602,13 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       <section id="panel-games" class="tab-panel" aria-label="Games tab">
           <div class="games-screen">
             <article class="games-feature">
-              <a class="games-fan" href="on-the-clock" aria-label="Play Poop Profit: On the Clock">
-                <img src="images/overtime-card-office.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
-                <img src="images/overtime-card-lobby.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
-                <img src="images/overtime-card-survival.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
+              <a class="games-fan games-fan--solo" href="on-the-clock" aria-label="Play Poop Profit: On the Clock">
+                <img src="images/overtime-card-survival.webp" width="480" height="643" loading="lazy" decoding="async" alt="Survival of the Shittest">
               </a>
               <div class="games-feature-copy">
                 <p class="games-eyebrow">New · A Poop Profit original</p>
                 <h2 class="games-title">Poop Profit: <span>On the Clock</span></h2>
-                <p class="games-pitch">Corporate wants to cut paid bathroom breaks. Herman Bowels disagrees. Two levels and an endless survival mode, free in your browser.</p>
+                <p class="games-pitch">Corporate wants to cut paid bathroom breaks. Herman Bowels disagrees. Endless survival in your browser, free to play.</p>
                 <a class="games-btn" href="on-the-clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play now</a>
               </div>
             </article>

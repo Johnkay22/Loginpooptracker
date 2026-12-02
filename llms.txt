@@ -11,7 +11,7 @@
 - Works in 28 currencies (US dollar, British pound, euro, Canadian and Australian dollars, Indian rupee, Brazilian real, Mexican peso and more), picked automatically from the device's location and changeable in Wage Settings. Symbol and number format only, no currency conversion
 - Turd Tokens: a daily reward for logging a session, with streak bonuses. Not a cryptocurrency, not an investment. Redeemable for Poop Profit merch in the future
 - Mascot: Herman, the fictional poop CEO
-- Poop Profit: On the Clock: a free browser survival game starring Herman, with two levels, an endless mode called Survival of the Shittest, and a public top 10 leaderboard for signed-in players. No download
+- Poop Profit: On the Clock: a free browser survival game starring Herman. Play Survival of the Shittest, an endless mode with a public top 10 leaderboard for signed-in players. No download
 
 ## Access
 
