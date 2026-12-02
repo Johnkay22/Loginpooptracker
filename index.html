@@ -111,10 +111,11 @@ section[id]{scroll-margin-top:5.5rem}
 .head__nav a{color:var(--muted-foreground);text-decoration:none;transition:color .15s}
 .head__nav a:hover{color:var(--foreground)}
 .head__act{display:flex;align-items:center;gap:.5rem;flex:none}
-.head__account{display:flex;flex-direction:column;align-items:flex-end;gap:.28rem;min-width:0}
+.head__account{display:flex;flex-direction:column;align-items:flex-end;gap:.55rem;min-width:0}
 .head__pills{display:flex;align-items:center;gap:.5rem}
 .head__try{display:none}
-.head__user{display:none;margin:0;max-width:12rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .72rem/1.2 var(--font-mono);letter-spacing:.02em;color:var(--muted-foreground)}
+.head__user{display:none;margin:0;max-width:min(18rem,70vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 .78rem/1.25 var(--font-sans);color:var(--muted-foreground);text-align:right}
+.head__user b{font-weight:700;color:var(--foreground)}
 /* Signed-in: keep Open app visible on narrow screens (guest Try is desktop-only). */
 .head__act.is-signed-in .head__try{display:inline-flex}
 .head__act.is-signed-in .head__user.is-on{display:block}
@@ -1016,7 +1017,11 @@ html.js .reveal.is-in{opacity:1;transform:none}
       clearHeadUser();
       return;
     }
-    headUser.textContent = name;
+    headUser.textContent = "";
+    headUser.appendChild(doc.createTextNode("Signed in as "));
+    var bold = doc.createElement("b");
+    bold.textContent = name;
+    headUser.appendChild(bold);
     headUser.hidden = false;
     headUser.classList.add("is-on");
   }
