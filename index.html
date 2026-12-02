@@ -112,6 +112,8 @@ section[id]{scroll-margin-top:5.5rem}
 .head__nav a:hover{color:var(--foreground)}
 .head__act{display:flex;align-items:center;gap:.5rem;flex:none}
 .head__try{display:none}
+/* Signed-in: keep Open app visible on narrow screens (guest Try is desktop-only). */
+.head__act.is-signed-in .head__try{display:inline-flex}
 .tag-new{display:inline-block;margin-left:.3rem;padding:.12rem .4rem;border-radius:999px;background:var(--gold);color:var(--gold-ink);font:700 .6rem/1.3 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;vertical-align:.12em}
 .head__game{display:inline-flex;align-items:center;height:2.5rem;padding:0 .8rem;border-radius:999px;border:1px solid rgb(250 199 89/.45);color:var(--gold);font-size:.9rem;font-weight:600;text-decoration:none}
 @media (min-width:640px){.head__try{display:inline-flex}}
@@ -446,10 +448,10 @@ html.js .reveal.is-in{opacity:1;transform:none}
       <a href="#merch">Merch</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <div class="head__act">
+    <div class="head__act" id="headAct">
       <a class="head__game" href="#game">Game<span class="tag-new">New</span></a>
-      <a class="btn btn--ghost btn--sm" href="auth.html">Log in</a>
-      <a class="btn btn--primary btn--sm head__try" href="app.html">Try as guest</a>
+      <a class="btn btn--ghost btn--sm" id="headLogin" href="auth.html">Log in</a>
+      <a class="btn btn--primary btn--sm head__try" id="headTry" href="app.html">Try as guest</a>
     </div>
   </div>
 </header>
@@ -972,6 +974,106 @@ html.js .reveal.is-in{opacity:1;transform:none}
     new IntersectionObserver(function (entries) { closeShown = entries[0].isIntersecting; syncDock(); }).observe(closeCta);
     if (accept) accept.addEventListener("click", function () { window.setTimeout(syncDock, 0); });
   }
+
+  /* Header pills: Log in / Try as guest for guests; Sign out / Open app when a
+     Supabase session is already on this device. Skip loading the SDK when no
+     auth token is stored so guest landing stays light. */
+  var headAct = doc.getElementById("headAct");
+  var headLogin = doc.getElementById("headLogin");
+  var headTry = doc.getElementById("headTry");
+  var AUTH_STORAGE_KEY = "sb-ukfboxemqwuwkvfglzfq-auth-token";
+  var sbClient = null;
+
+  function hasStoredAuthHint() {
+    try {
+      return !!(window.localStorage && localStorage.getItem(AUTH_STORAGE_KEY));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function paintGuestHeader() {
+    if (headAct) headAct.classList.remove("is-signed-in");
+    if (headLogin) {
+      headLogin.textContent = "Log in";
+      headLogin.setAttribute("href", "auth.html");
+      headLogin.onclick = null;
+    }
+    if (headTry) {
+      headTry.textContent = "Try as guest";
+      headTry.setAttribute("href", "app.html");
+    }
+  }
+
+  function paintSignedInHeader(client) {
+    if (headAct) headAct.classList.add("is-signed-in");
+    if (headTry) {
+      headTry.textContent = "Open app";
+      headTry.setAttribute("href", "app.html");
+    }
+    if (headLogin) {
+      headLogin.textContent = "Sign out";
+      headLogin.setAttribute("href", "#sign-out");
+      headLogin.onclick = function (event) {
+        event.preventDefault();
+        if (!client || !client.auth) {
+          paintGuestHeader();
+          return;
+        }
+        headLogin.textContent = "Signing out…";
+        client.auth.signOut().finally(function () {
+          paintGuestHeader();
+        });
+      };
+    }
+  }
+
+  function loadSupabase(done) {
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      done(null);
+      return;
+    }
+    var existing = doc.querySelector('script[data-pp-supabase]');
+    if (existing) {
+      existing.addEventListener("load", function () { done(null); });
+      existing.addEventListener("error", function () { done(new Error("supabase load failed")); });
+      return;
+    }
+    var s = doc.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.async = true;
+    s.setAttribute("data-pp-supabase", "1");
+    s.onload = function () { done(null); };
+    s.onerror = function () { done(new Error("supabase load failed")); };
+    doc.head.appendChild(s);
+  }
+
+  function refreshHeaderAuth() {
+    if (!headLogin || !headTry || !hasStoredAuthHint()) {
+      paintGuestHeader();
+      return;
+    }
+    loadSupabase(function (err) {
+      if (err || !window.supabase || typeof window.supabase.createClient !== "function") {
+        paintGuestHeader();
+        return;
+      }
+      try {
+        sbClient = window.supabase.createClient(DB, DB_PUBLIC_KEY);
+      } catch (e) {
+        paintGuestHeader();
+        return;
+      }
+      sbClient.auth.getSession().then(function (res) {
+        if (res && res.data && res.data.session) paintSignedInHeader(sbClient);
+        else paintGuestHeader();
+      }).catch(function () {
+        paintGuestHeader();
+      });
+    });
+  }
+
+  refreshHeaderAuth();
 })();
 </script>
 </body>
