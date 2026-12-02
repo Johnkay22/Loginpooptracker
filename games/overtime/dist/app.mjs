@@ -249,7 +249,7 @@ $('nextStage').onclick=()=>{selectMode(2);begin();};
 let nudged=false,whoName=null;
 function showWho(r){const el=$('whoami');if(selectedStage!==SURVIVAL_ID){el.hidden=true;return;}el.hidden=false;
  if(r.signedIn){whoName=r.name;el.replaceChildren('PLAYING AS ');const b=document.createElement('b');b.textContent=r.name||'YOU';el.append(b);}
- else{whoName=null;el.innerHTML='NOT LOGGED IN · <a href="auth.html?next=overtime">LOG IN</a> TO POST TIMES';}}
+ else{whoName=null;el.innerHTML='NOT LOGGED IN · <a href="auth.html?next=on-the-clock">LOG IN</a> TO POST TIMES';}}
 function refreshWho(){if(selectedStage!==SURVIVAL_ID){$('whoami').hidden=true;return Promise.resolve({signedIn:board.signedIn()});}return board.who().then(r=>{showWho(r);return r;});}
 // The check can take a moment. If the player leaves the menu meanwhile (Break Room, How to Play, another mode),
 // the pending start is dropped instead of starting a run on top of wherever they went.

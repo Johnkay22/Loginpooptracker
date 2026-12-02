@@ -220,11 +220,14 @@ var APP_URL = "app.html";
 function appRedirectUrl() {
   return new URL(APP_URL, window.location.href).href;
 }
-/* Build 30 (Overtime): the game links here with ?next=overtime so players land back in the game after logging in.
+/* Build 30+: the game links here with ?next=on-the-clock (or legacy ?next=overtime) so players land back in the game after logging in.
    Only known pages are allowed. Email links still go to the app. */
 function afterSignInUrl() {
   var next = new URLSearchParams(window.location.search).get("next");
-  return next === "overtime" ? new URL("overtime", window.location.href).href : appRedirectUrl();
+  if (next === "on-the-clock" || next === "overtime") {
+    return new URL("on-the-clock", window.location.href).href;
+  }
+  return appRedirectUrl();
 }
 /* ========================================== */
 

@@ -936,7 +936,7 @@
     }
 
     /* Overtime invite popup: full-art modal shown when a session timer starts.
-       Hit targets sit over the baked "Play Overtime", "Maybe later", and X. */
+       Hit targets sit over the baked "Play On the Clock", "Maybe later", and X. */
     .overtime-invite-panel {
       position: relative;
       width: min(400px, 92vw);
@@ -975,7 +975,7 @@
       outline-offset: 2px;
     }
 
-    /* Yellow "Play Overtime" button (~y 73-86%, inset ~6%). */
+    /* Yellow "Play On the Clock" button (~y 73-86%, inset ~6%). */
     .overtime-invite-hit-play {
       left: 6%;
       right: 6%;
@@ -4600,16 +4600,16 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       <section id="panel-games" class="tab-panel" aria-label="Games tab">
           <div class="games-screen">
             <article class="games-feature">
-              <a class="games-fan" href="overtime" aria-label="Play Poop Profit: Overtime">
+              <a class="games-fan" href="on-the-clock" aria-label="Play Poop Profit: On the Clock">
                 <img src="images/overtime-card-office.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
                 <img src="images/overtime-card-lobby.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
                 <img src="images/overtime-card-survival.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
               </a>
               <div class="games-feature-copy">
                 <p class="games-eyebrow">New · A Poop Profit original</p>
-                <h2 class="games-title">Poop Profit: <span>Overtime</span></h2>
+                <h2 class="games-title">Poop Profit: <span>On the Clock</span></h2>
                 <p class="games-pitch">Corporate wants to cut paid bathroom breaks. Herman Bowels disagrees. Two levels and an endless survival mode, free in your browser.</p>
-                <a class="games-btn" href="overtime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play now</a>
+                <a class="games-btn" href="on-the-clock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play now</a>
               </div>
             </article>
             <article class="games-board" aria-labelledby="gamesBoardTitle">
@@ -4628,7 +4628,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
                   <li><span><b>Beat the time to beat.</b> Your best time posts by itself.</span></li>
                 </ol>
                 <div class="games-how-actions">
-                  <a class="games-btn" href="overtime" data-overtime-mode="10"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play Survival</a>
+                  <a class="games-btn" href="on-the-clock" data-overtime-mode="10"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>Play Survival</a>
                   <a id="gamesSignIn" class="games-btn games-btn--ghost" href="auth.html">Log in</a>
                 </div>
               </div>
@@ -4872,17 +4872,17 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
   </div>
 
   <div id="overtimeInviteModal" class="wallet-first-modal" aria-hidden="true">
-    <div class="overtime-invite-panel" role="dialog" aria-modal="true" aria-label="Play Overtime while you poop">
+    <div class="overtime-invite-panel" role="dialog" aria-modal="true" aria-label="Play On the Clock while you poop">
       <div class="overtime-invite-media">
         <picture>
           <source srcset="overtime-invite-popup.webp" type="image/webp">
           <img class="overtime-invite-image" src="overtime-invite-popup.jpg"
             width="929" height="1024" decoding="async" loading="lazy"
-            alt="Play while you poop? Your timer keeps running while you play. Play Overtime.">
+            alt="Play while you poop? Your timer keeps running while you play. Play On the Clock.">
         </picture>
-        <!-- Hit targets mapped to the artwork: Play Overtime ~y 73-86%,
+        <!-- Hit targets mapped to the artwork: Play On the Clock ~y 73-86%,
              Maybe later ~y 89-95%, X circle ~x 87-97% / y 2-10%. -->
-        <button id="overtimeInvitePlayButton" type="button" class="overtime-invite-hit overtime-invite-hit-play" aria-label="Play Overtime"></button>
+        <button id="overtimeInvitePlayButton" type="button" class="overtime-invite-hit overtime-invite-hit-play" aria-label="Play On the Clock"></button>
         <button id="overtimeInviteLaterButton" type="button" class="overtime-invite-hit overtime-invite-hit-later" aria-label="Maybe later"></button>
         <button id="overtimeInviteCloseButton" type="button" class="overtime-invite-hit overtime-invite-hit-close" aria-label="Close"></button>
       </div>
@@ -6230,7 +6230,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         if (safeDay === 3) return "+1 Turd Token! 2 days to your bonus.";
         if (safeDay === 4) return "+1 Turd Token! 1 more day. Keep that brown streak alive.";
         if (safeDay === 5) return "💰 Goal hit! +2 Turd Tokens! 2 days left to go perfect.";
-        if (safeDay === 6) return "💪 Pulling overtime <em>duty</em>! +3 Tokens!";
+        if (safeDay === 6) return "💪 Pulling overtime <em>doodie</em>! +3 Turd Tokens!";
         return "🏆 Overachiever! Poopaholic! +5 Tokens!";
       }
 
@@ -6509,7 +6509,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         trackCoreEvent("core_overtime_invite_play");
         closeOvertimeInviteModal();
         // Timer state is already persisted; Overtime opens at the game menu.
-        window.location.href = "overtime";
+        window.location.href = "on-the-clock";
       }
 
       // Session start order: TP tip first (if not previously hidden), then Overtime invite.

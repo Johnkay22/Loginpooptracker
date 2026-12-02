@@ -54,7 +54,7 @@ assert.ok(slidesFor(stageFor(SURVIVAL_ID)).find(s=>s.id==='evolve').text.include
  r=await createBoard({storage,client:fake({user:{id:'u1'}},'Herman_Bowels')}).who();assert.deepEqual(r,{signedIn:true,name:'Herman_Bowels'});
  r=await createBoard({storage,client:fake(null)}).who();assert.equal(r.signedIn,false,'a saved login the server rejected counts as logged out');
  r=await createBoard({storage,client:()=>new Promise(()=>{})}).who(30);assert.equal(r.signedIn,true,'slow or offline never blocks a run');}
-assert.ok(html.includes('id="loginNudge"')&&html.includes('id="nudgePlay"')&&html.includes('href="auth.html?next=overtime">LOG IN</a>'));
+assert.ok(html.includes('id="loginNudge"')&&html.includes('id="nudgePlay"')&&html.includes('href="auth.html?next=on-the-clock">LOG IN</a>'));
 assert.ok(html.includes('<span id="whoami" class="sv3-who" hidden></span>'));
 assert.ok(app.includes("if(r.signedIn||nudged)return go();nudged=true;$('loginNudge').hidden=false;"),'asks once per visit, only when logged out');
 assert.ok(app.includes("if(selectedStage!==SURVIVAL_ID)return go();"),'the two levels start as before');
@@ -63,9 +63,9 @@ assert.ok(app.includes("ticket===startTicket&&selectedStage===stage&&!$('start')
 assert.ok(app.includes("function selectMode(id){startTicket++;"),'changing mode cancels a pending start');
 assert.ok(app.includes("label('NOT POSTED · LOG IN BEFORE YOUR NEXT RUN')")&&!app.includes('SIGN IN TO POST YOUR TIME'),'the end screen no longer promises to post this run');
 assert.ok(app.includes("showToast('COULD NOT REACH THE LEADERBOARD · THIS RUN WON\\'T POST',4)"));
-assert.ok(html.includes('href="auth.html?next=overtime" hidden>LOG IN TO POST YOUR TIMES</a>'));
+assert.ok(html.includes('href="auth.html?next=on-the-clock" hidden>LOG IN TO POST YOUR TIMES</a>'));
 // The sign-in page sends game players back to the game, and only to the game.
-assert.ok(auth.includes('return next === "overtime" ? new URL("overtime", window.location.href).href : appRedirectUrl();'));
+assert.ok(auth.includes('if (next === "on-the-clock" || next === "overtime")')&&auth.includes('return new URL("on-the-clock", window.location.href).href;'));
 assert.ok(auth.includes('window.location.replace(afterSignInUrl());'));
 assert.ok(auth.includes('emailRedirectTo: appRedirectUrl()'),'email links still go to the app');
 

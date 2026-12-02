@@ -57,7 +57,7 @@
 .sv2-top{display:flex;justify-content:space-between;align-items:center;min-height:40px}
 .sv2-cash{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:999px;background:#0a1426e0;border:1px solid #2c3f62;font:800 18px Inter,Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .sv2-cash img{width:28px;height:28px}
-.sv2 h1{text-align:center;margin:-6px 0 0;white-space:nowrap;font-size:clamp(54px,16.5vw,84px);line-height:.85;text-shadow:0 5px 0 #0007}
+.sv2 h1{text-align:center;margin:-6px 0 0;white-space:nowrap;font-size:clamp(40px,12.5vw,72px);line-height:.85;text-shadow:0 5px 0 #0007;letter-spacing:-.02em}
 .sv2-sub{text-align:center;letter-spacing:.34em;font-size:11px;font-weight:700;color:#e9eef5;margin-top:8px}
 #startBtn.sv2-clock{margin-top:10px;padding:15px 18px 13px;font:900 clamp(32px,10vw,42px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:1px;border-radius:16px;text-align:center;color:#141414}
 #startBtn.sv2-clock:disabled{filter:grayscale(.85) brightness(.55);cursor:not-allowed}
