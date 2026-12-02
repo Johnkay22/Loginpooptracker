@@ -6484,35 +6484,43 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         document.body.classList.remove("wallet-modal-open");
       }
 
+      // When true, closing the TP tip should open the Overtime invite next.
+      // Set only for session-start flows where the TP tip actually opens first.
+      var pendingOvertimeInviteAfterTp = false;
+
       function openOvertimeInviteModal() {
         var modal = document.getElementById("overtimeInviteModal");
-        if (!modal) {
-          openTpInfoModal();
-          return;
-        }
+        if (!modal) return;
         modal.classList.add("open");
         modal.setAttribute("aria-hidden", "false");
         document.body.classList.add("wallet-modal-open");
         trackCoreEvent("core_overtime_invite_shown");
       }
 
-      function closeOvertimeInviteModal(options) {
+      function closeOvertimeInviteModal() {
         var modal = document.getElementById("overtimeInviteModal");
         if (!modal) return;
-        var opts = options || {};
         modal.classList.remove("open");
         modal.setAttribute("aria-hidden", "true");
         document.body.classList.remove("wallet-modal-open");
-        if (opts.thenShowTpInfo !== false) {
-          openTpInfoModal();
-        }
       }
 
       function playOvertimeFromInvite() {
         trackCoreEvent("core_overtime_invite_play");
-        closeOvertimeInviteModal({ thenShowTpInfo: false });
+        closeOvertimeInviteModal();
         // Timer state is already persisted; Overtime opens at the game menu.
         window.location.href = "overtime";
+      }
+
+      // Session start order: TP tip first (if not previously hidden), then Overtime invite.
+      function openSessionStartModals() {
+        pendingOvertimeInviteAfterTp = false;
+        if (tpInfoModal && !isTpInfoDismissed()) {
+          pendingOvertimeInviteAfterTp = true;
+          openTpInfoModal();
+          return;
+        }
+        openOvertimeInviteModal();
       }
 
       function readTpSquaresValue(inputEl) {
@@ -6602,6 +6610,10 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
         tpInfoModal.classList.remove("open");
         tpInfoModal.setAttribute("aria-hidden", "true");
+        if (pendingOvertimeInviteAfterTp) {
+          pendingOvertimeInviteAfterTp = false;
+          openOvertimeInviteModal();
+        }
       }
 
       // Reads the TP input the user filled in at the end of the session. Signed-in
@@ -8080,7 +8092,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         renderFirstSessionCoach();
         runTimerTick();
         timerIntervalId = window.setInterval(runTimerTick, 1000);
-        openOvertimeInviteModal();
+        openSessionStartModals();
       }
 
       function stopSession(source) {
