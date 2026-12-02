@@ -935,6 +935,70 @@
       height: 9%;
     }
 
+    /* Overtime invite popup: full-art modal shown when a session timer starts.
+       Hit targets sit over the baked "Play Overtime", "Maybe later", and X. */
+    .overtime-invite-panel {
+      position: relative;
+      width: min(400px, 92vw);
+      max-width: 400px;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+    }
+
+    .overtime-invite-media {
+      position: relative;
+      width: 100%;
+    }
+
+    .overtime-invite-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 22px;
+    }
+
+    .overtime-invite-hit {
+      position: absolute;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .overtime-invite-hit:focus-visible {
+      outline: 2px solid rgba(128, 207, 255, 0.9);
+      outline-offset: 2px;
+    }
+
+    /* Yellow "Play Overtime" button (~y 73-86%, inset ~6%). */
+    .overtime-invite-hit-play {
+      left: 6%;
+      right: 6%;
+      top: 73%;
+      height: 13.5%;
+    }
+
+    /* "Maybe later" text link (~y 89-95%, centered). */
+    .overtime-invite-hit-later {
+      left: 28%;
+      right: 28%;
+      top: 88.5%;
+      height: 7.5%;
+    }
+
+    /* Close X circle (~x 87-97%, y 2-10%). */
+    .overtime-invite-hit-close {
+      top: 2%;
+      right: 2%;
+      width: 12%;
+      height: 10%;
+    }
+
     .wallet-reward-toast {
       position: fixed;
       left: 50%;
@@ -4807,6 +4871,24 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
     </div>
   </div>
 
+  <div id="overtimeInviteModal" class="wallet-first-modal" aria-hidden="true">
+    <div class="overtime-invite-panel" role="dialog" aria-modal="true" aria-label="Play Overtime while you poop">
+      <div class="overtime-invite-media">
+        <picture>
+          <source srcset="overtime-invite-popup.webp" type="image/webp">
+          <img class="overtime-invite-image" src="overtime-invite-popup.jpg"
+            width="929" height="1024" decoding="async" loading="lazy"
+            alt="Play while you poop? Your timer keeps running while you play. Play Overtime.">
+        </picture>
+        <!-- Hit targets mapped to the artwork: Play Overtime ~y 73-86%,
+             Maybe later ~y 89-95%, X circle ~x 87-97% / y 2-10%. -->
+        <button id="overtimeInvitePlayButton" type="button" class="overtime-invite-hit overtime-invite-hit-play" aria-label="Play Overtime"></button>
+        <button id="overtimeInviteLaterButton" type="button" class="overtime-invite-hit overtime-invite-hit-later" aria-label="Maybe later"></button>
+        <button id="overtimeInviteCloseButton" type="button" class="overtime-invite-hit overtime-invite-hit-close" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="walletRewardToast" class="wallet-reward-toast" role="status" aria-live="polite">
     <img class="wallet-reward-token" src="turdtoken2026.png" width="160" height="160" loading="lazy" decoding="async" alt="Turd Token">
     <p id="walletRewardToastText" class="wallet-reward-text"></p>
@@ -6402,6 +6484,45 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         document.body.classList.remove("wallet-modal-open");
       }
 
+      // When true, closing the TP tip should open the Overtime invite next.
+      // Set only for session-start flows where the TP tip actually opens first.
+      var pendingOvertimeInviteAfterTp = false;
+
+      function openOvertimeInviteModal() {
+        var modal = document.getElementById("overtimeInviteModal");
+        if (!modal) return;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("wallet-modal-open");
+        trackCoreEvent("core_overtime_invite_shown");
+      }
+
+      function closeOvertimeInviteModal() {
+        var modal = document.getElementById("overtimeInviteModal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("wallet-modal-open");
+      }
+
+      function playOvertimeFromInvite() {
+        trackCoreEvent("core_overtime_invite_play");
+        closeOvertimeInviteModal();
+        // Timer state is already persisted; Overtime opens at the game menu.
+        window.location.href = "overtime";
+      }
+
+      // Session start order: TP tip first (if not previously hidden), then Overtime invite.
+      function openSessionStartModals() {
+        pendingOvertimeInviteAfterTp = false;
+        if (tpInfoModal && !isTpInfoDismissed()) {
+          pendingOvertimeInviteAfterTp = true;
+          openTpInfoModal();
+          return;
+        }
+        openOvertimeInviteModal();
+      }
+
       function readTpSquaresValue(inputEl) {
         if (!inputEl) return null;
         var raw = String(inputEl.value || "").trim();
@@ -6489,6 +6610,10 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
         tpInfoModal.classList.remove("open");
         tpInfoModal.setAttribute("aria-hidden", "true");
+        if (pendingOvertimeInviteAfterTp) {
+          pendingOvertimeInviteAfterTp = false;
+          openOvertimeInviteModal();
+        }
       }
 
       // Reads the TP input the user filled in at the end of the session. Signed-in
@@ -7173,6 +7298,34 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             toggleSession("floating_button");
             if (state.activeTab !== "calculator") {
               setActiveTab("calculator");
+            }
+          });
+        }
+
+        var overtimeInviteModal = document.getElementById("overtimeInviteModal");
+        var overtimeInvitePlay = document.getElementById("overtimeInvitePlayButton");
+        var overtimeInviteLater = document.getElementById("overtimeInviteLaterButton");
+        var overtimeInviteClose = document.getElementById("overtimeInviteCloseButton");
+        if (overtimeInvitePlay) {
+          overtimeInvitePlay.addEventListener("click", playOvertimeFromInvite);
+        }
+        if (overtimeInviteLater) {
+          overtimeInviteLater.addEventListener("click", function () {
+            trackCoreEvent("core_overtime_invite_later");
+            closeOvertimeInviteModal();
+          });
+        }
+        if (overtimeInviteClose) {
+          overtimeInviteClose.addEventListener("click", function () {
+            trackCoreEvent("core_overtime_invite_dismiss");
+            closeOvertimeInviteModal();
+          });
+        }
+        if (overtimeInviteModal) {
+          overtimeInviteModal.addEventListener("click", function (event) {
+            if (event.target === overtimeInviteModal) {
+              trackCoreEvent("core_overtime_invite_dismiss");
+              closeOvertimeInviteModal();
             }
           });
         }
@@ -7939,7 +8092,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         renderFirstSessionCoach();
         runTimerTick();
         timerIntervalId = window.setInterval(runTimerTick, 1000);
-        openTpInfoModal();
+        openSessionStartModals();
       }
 
       function stopSession(source) {
