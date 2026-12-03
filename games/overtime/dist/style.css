@@ -57,7 +57,7 @@
 .sv2-top{display:flex;justify-content:space-between;align-items:center;min-height:40px}
 .sv2-cash{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:999px;background:#0a1426e0;border:1px solid #2c3f62;font:800 18px Inter,Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .sv2-cash img{width:28px;height:28px}
-.sv2 h1{text-align:center;margin:-6px 0 0;white-space:nowrap;font-size:clamp(54px,16.5vw,84px);line-height:.85;text-shadow:0 5px 0 #0007}
+.sv2 h1{text-align:center;margin:-6px 0 0;white-space:nowrap;font-size:clamp(40px,12.5vw,72px);line-height:.85;text-shadow:0 5px 0 #0007;letter-spacing:-.02em}
 .sv2-sub{text-align:center;letter-spacing:.34em;font-size:11px;font-weight:700;color:#e9eef5;margin-top:8px}
 #startBtn.sv2-clock{margin-top:10px;padding:15px 18px 13px;font:900 clamp(32px,10vw,42px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:1px;border-radius:16px;text-align:center;color:#141414}
 #startBtn.sv2-clock:disabled{filter:grayscale(.85) brightness(.55);cursor:not-allowed}
@@ -156,6 +156,12 @@
 /* Build 20: the menu's mode picker is a swipe carousel of art cards (Johnny's three cards, text and gold frame
    baked in). The carousel takes whatever height is left, and each card is sized from that height. */
 .sv3-label{text-align:center;margin-top:12px;font:800 12px/1 Inter,Arial,sans-serif;letter-spacing:.34em;text-indent:.34em;color:#f4e9c4}
+/* LEVEL_MODES_ENABLED=false: one Survival card, no mode picker chrome. */
+#start.levels-off .sv3-arrow,#start.levels-off .sv3-dots{display:none}
+#start.levels-off .sv3-label{letter-spacing:.18em;text-indent:.18em}
+#start.levels-off .sv3-carousel{min-height:240px}
+#start.levels-off .sv3-track{padding:0 calc(50cqw - var(--ch)*.42);justify-content:center}
+#start.levels-off .sv3-card{transform:none;opacity:1;pointer-events:none}
 .sv3-carousel{position:relative;flex:1 1 0;min-height:210px;margin:8px -18px 0;container-type:size}
 .sv3-track{position:relative;height:100%;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;--ch:min(100cqh,98cqw);padding:0 calc(50cqw - var(--ch)*.373)}
 .sv3-track::-webkit-scrollbar{display:none}

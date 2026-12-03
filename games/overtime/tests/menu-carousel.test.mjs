@@ -16,7 +16,7 @@ const css=fs.readFileSync(path.join(dist,'style.css'),'utf8');
 const block=app.slice(app.indexOf('const CARD_ART={'),app.indexOf('};',app.indexOf('const CARD_ART={')));
 const art=Object.fromEntries([...block.matchAll(/(\d+|\[SURVIVAL_ID\]):'(assets\/menu\/card-[\w-]+\.webp)'/g)].map(m=>[m[1]==='[SURVIVAL_ID]'?SURVIVAL_ID:Number(m[1]),m[2]]));
 for(const mode of MODES){assert.ok(art[mode.id],'no card art for '+mode.name);assert.ok(fs.existsSync(path.join(dist,art[mode.id])),'missing '+art[mode.id]);}
-assert.equal(Object.keys(art).length,MODES.length,'no card for a mode that does not exist');
+assert.ok(Object.keys(art).length>=MODES.length,'every live mode has card art (level cards may stay on disk while LEVEL_MODES_ENABLED is false)');
 assert.deepEqual(fs.readdirSync(path.join(dist,'assets/menu')).filter(f=>f.startsWith('card-')).sort(),Object.values(art).map(p=>path.basename(p)).sort());
 
 // The page has the carousel, and it sits above CLOCK IN with Break Room and How to Play still on the menu.

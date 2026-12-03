@@ -1,4 +1,4 @@
-import {MODES,SURVIVAL_ID,stageFor,canPlayStage} from './stages.mjs';
+import {MODES,SURVIVAL_ID,LEVEL_MODES_ENABLED,stageFor,canPlayStage} from './stages.mjs';
 import {paintOffice,paintLobby} from './scene.mjs';
 import {PERKS,fresh,normalize,buy,cost,settle} from './progress.mjs';
 import {Game,WEAPONS,PASSIVES,EVOLUTIONS,RECOVERY_SECONDS,SURVIVAL,clamp} from './engine.mjs';
@@ -11,13 +11,14 @@ const brandPortrait=new Image();brandPortrait.src='assets/herman-brand.jpg';cons
 // Build 32: Johnny's Middle Manager, one 512x768 frame like the ones on the enemy sheet.
 const managerArt=new Image();managerArt.src='assets/enemies/middle-manager.webp';const briefcaseArt=new Image();briefcaseArt.src='assets/howto/briefcase.webp';let g=null,W=0,H=0,scale=1,cam={x:900,y:900},keys={},stick=null,muted=false,audioCtx,toastUntil=0,toastPri=0,toastQueue=[],miniTop=0,last=performance.now(),lastUI=0,shake=0,wonBest=0;
 try{wonBest=Number(localStorage.getItem('pp-overtime-best')||0);}catch{}$('best').textContent=wonBest?'BEST: '+wonBest+' KOs':'';
-let selectedStage=1;let progress=fresh();try{progress=normalize(JSON.parse(localStorage.getItem('pp-overtime-progress')||'null'));}catch{}
-// Build 19: the menu lists MODES (both stages plus survival) and remembers the last one picked.
-try{const saved=Number(localStorage.getItem('pp-overtime-mode'));if(MODES.some(m=>m.id===saved)&&canPlayStage(progress,saved))selectedStage=saved;}catch{}
+let selectedStage=LEVEL_MODES_ENABLED?1:SURVIVAL_ID;let progress=fresh();try{progress=normalize(JSON.parse(localStorage.getItem('pp-overtime-progress')||'null'));}catch{}
+// Build 19: the menu lists MODES (both stages plus survival when LEVEL_MODES_ENABLED) and remembers the last one picked.
+// If levels are off and a returning player still has office/lobby saved, fall back to Survival without wiping other saves.
+try{const saved=Number(localStorage.getItem('pp-overtime-mode'));if(MODES.some(m=>m.id===saved)&&canPlayStage(progress,saved))selectedStage=saved;else if(!LEVEL_MODES_ENABLED){selectedStage=SURVIVAL_ID;localStorage.setItem('pp-overtime-mode',String(SURVIVAL_ID));}}catch{}
 function selectMode(id){startTicket++;selectedStage=id;try{localStorage.setItem('pp-overtime-mode',String(id));}catch{}}
 const modeNumber=stage=>stage.endless?'∞':String(stage.id).padStart(2,'0');
 function saveProgress(){try{localStorage.setItem('pp-overtime-progress',JSON.stringify(progress));}catch{$('saveNote').textContent='Browser storage is unavailable. Progress lasts for this session only.';}}
-function updateProgress(){ cardStage=selectedStage; renderStagePicker(); $('bank').textContent=progress.credits;$('nextGoal').textContent=progress.kills<200?`NEXT UNLOCK: TP Tornado start · ${progress.kills}/200 lifetime KOs`:progress.wins<1?'NEXT UNLOCK: Corporate Lobby + Gas start · Clear the office':progress.clearedStages.includes(2)?'BOTH STAGES CLEARED · TRY A NEW BUILD':'CORPORATE LOBBY UNLOCKED · SELECT STAGE 02';}
+function updateProgress(){ cardStage=selectedStage; renderStagePicker(); $('start').classList.toggle('levels-off',!LEVEL_MODES_ENABLED);const shiftLabel=document.querySelector('.sv3-label');if(shiftLabel)shiftLabel.textContent=LEVEL_MODES_ENABLED?'CHOOSE YOUR SHIFT':'SURVIVAL OF THE SHITTEST';$('bank').textContent=progress.credits;$('nextGoal').textContent=progress.kills<200?`NEXT UNLOCK: TP Tornado start · ${progress.kills}/200 lifetime KOs`:progress.wins<1?'NEXT UNLOCK: Corporate Lobby + Gas start · Clear the office':progress.clearedStages.includes(2)?'BOTH STAGES CLEARED · TRY A NEW BUILD':'CORPORATE LOBBY UNLOCKED · SELECT STAGE 02';}
 function renderStagePicker(){
  $('stagePicker').innerHTML='';
  for(let stage of MODES){let b=document.createElement('button');b.className='stage-option'+(selectedStage===stage.id?' selected':'');b.disabled=!canPlayStage(progress,stage.id);b.setAttribute('aria-pressed',String(selectedStage===stage.id));b.textContent=modeNumber(stage)+' · '+stage.name+(b.disabled?' · LOCKED':progress.clearedStages.includes(stage.id)?' ✓':'');b.onclick=()=>{selectMode(stage.id);renderStagePicker();};$('stagePicker').append(b);}
@@ -242,14 +243,14 @@ const SIDE_KEY='pp-overtime-buttons';let buttonSide='right';try{if(localStorage.
 function applySide(){document.body.classList.toggle('btn-left',buttonSide==='left');document.querySelectorAll('#sidePause [data-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.side===buttonSide)));$('iiArrow').textContent=buttonSide==='left'?'←':'→';}
 document.querySelectorAll('#sidePause [data-side]').forEach(b=>b.onclick=()=>{if(buttonSide===b.dataset.side)return;buttonSide=b.dataset.side;try{localStorage.setItem(SIDE_KEY,buttonSide);}catch{}applySide();sound('upgrade');});
 applySide();
-function begin(){$('recovery').hidden=true;if(!canPlayStage(progress,selectedStage))selectedStage=1;sound('upgrade');g=new Game(Math.random,progress.perks,selectedStage!==SURVIVAL_ID&&$('hardMode').checked&&progress.wins>0?1:0,progress.start,selectedStage);logEvent('overtime_run_start',{mode:modeName(g.stage),hard:g.difficulty===1});voice.reset();fetchVoice();say('start',.35);setFloor(selectedStage);cam={x:g.player.x,y:g.player.y};keys={};stick=null;for(let id of ['start','end','upgrade','pauseScreen','workshop','cardMenu','pocket','itemIntro'])$(id).hidden=true;introQueue.length=0;for(let id of ['hud','loadout','hint','bombBtn','combo'])$(id).hidden=false;last=performance.now();showToast(g.stage.name.toUpperCase()+(g.endless?' · LAST AS LONG AS YOU CAN':' · SURVIVE, THEN DEFEAT THE BOSS'),4);bannerQueue=[];bannerUntil=0;$('banner').hidden=true;rivals=[];bestToBeat=g.endless?progress.bestSurvival||0:0;if(g.endless){const run=g;board.startRun().then(id=>{if(!id&&board.signedIn()&&g===run)showToast('COULD NOT REACH THE LEADERBOARD · THIS RUN WON\'T POST',4);});board.top(10).then(rows=>{if(g===run)rivals=rivalsFrom(rows,run.t);}).catch(()=>{});}updateUI();}
+function begin(){$('recovery').hidden=true;if(!canPlayStage(progress,selectedStage)||!MODES.some(m=>m.id===selectedStage))selectedStage=LEVEL_MODES_ENABLED?1:SURVIVAL_ID;sound('upgrade');g=new Game(Math.random,progress.perks,selectedStage!==SURVIVAL_ID&&$('hardMode').checked&&progress.wins>0?1:0,progress.start,selectedStage);logEvent('overtime_run_start',{mode:modeName(g.stage),hard:g.difficulty===1});voice.reset();fetchVoice();say('start',.35);setFloor(selectedStage);cam={x:g.player.x,y:g.player.y};keys={};stick=null;for(let id of ['start','end','upgrade','pauseScreen','workshop','cardMenu','pocket','itemIntro'])$(id).hidden=true;introQueue.length=0;for(let id of ['hud','loadout','hint','bombBtn','combo'])$(id).hidden=false;last=performance.now();showToast(g.stage.name.toUpperCase()+(g.endless?' · LAST AS LONG AS YOU CAN':' · SURVIVE, THEN DEFEAT THE BOSS'),4);bannerQueue=[];bannerUntil=0;$('banner').hidden=true;rivals=[];bestToBeat=g.endless?progress.bestSurvival||0:0;if(g.endless){const run=g;board.startRun().then(id=>{if(!id&&board.signedIn()&&g===run)showToast('COULD NOT REACH THE LEADERBOARD · THIS RUN WON\'T POST',4);});board.top(10).then(rows=>{if(g===run)rivals=rivalsFrom(rows,run.t);}).catch(()=>{});}updateUI();}
 $('nextStage').onclick=()=>{selectMode(2);begin();};
 // Build 30: before a Survival run, check the login is still good. Logged out, the player hears it now, not after
 // their best run: LOG IN goes to the sign-in page and back, PLAY ANYWAY starts the run (asked once per visit).
 let nudged=false,whoName=null;
 function showWho(r){const el=$('whoami');if(selectedStage!==SURVIVAL_ID){el.hidden=true;return;}el.hidden=false;
  if(r.signedIn){whoName=r.name;el.replaceChildren('PLAYING AS ');const b=document.createElement('b');b.textContent=r.name||'YOU';el.append(b);}
- else{whoName=null;el.innerHTML='NOT LOGGED IN · <a href="auth.html?next=overtime">LOG IN</a> TO POST TIMES';}}
+ else{whoName=null;el.innerHTML='NOT LOGGED IN · <a href="auth.html?next=on-the-clock">LOG IN</a> TO POST TIMES';}}
 function refreshWho(){if(selectedStage!==SURVIVAL_ID){$('whoami').hidden=true;return Promise.resolve({signedIn:board.signedIn()});}return board.who().then(r=>{showWho(r);return r;});}
 // The check can take a moment. If the player leaves the menu meanwhile (Break Room, How to Play, another mode),
 // the pending start is dropped instead of starting a run on top of wherever they went.

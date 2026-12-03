@@ -283,10 +283,13 @@ section[id]{scroll-margin-top:5.5rem}
 .fan img:nth-child(1){transform:translate(-50%,-50%) translateX(-40%) rotate(-9deg) scale(.9)}
 .fan img:nth-child(2){transform:translate(-50%,-50%) translateX(40%) rotate(9deg) scale(.9)}
 .fan img:nth-child(3){transform:translate(-50%,-50%)}
+.fan.fan--solo{aspect-ratio:720/965;width:min(100%,18rem)}
+.fan.fan--solo img{position:relative;inset:auto;top:auto;left:auto;width:100%;transform:none;display:block}
 @media (hover:hover){
   .fan:hover img:nth-child(1){transform:translate(-50%,-50%) translateX(-46%) rotate(-12deg) scale(.92)}
   .fan:hover img:nth-child(2){transform:translate(-50%,-50%) translateX(46%) rotate(12deg) scale(.92)}
   .fan:hover img:nth-child(3){transform:translate(-50%,-53%) scale(1.04)}
+  .fan.fan--solo:hover img{transform:translateY(-2%) scale(1.02)}
 }
 .eyebrow--gold{color:var(--gold)}
 .game h2{margin-top:.6rem;font-size:clamp(2.1rem,5vw,3.4rem);font-weight:700;letter-spacing:-.03em}
@@ -624,17 +627,15 @@ html.js .reveal.is-in{opacity:1;transform:none}
   <!-- Overtime: gold marks the game, blue marks the tracker. -->
   <section class="game" id="game" aria-labelledby="game-title">
     <div class="wrap game__in">
-      <a class="fan reveal" href="overtime" aria-label="Play Poop Profit: Overtime">
-        <img src="images/overtime-card-office.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
-        <img src="images/overtime-card-lobby.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
-        <img src="images/overtime-card-survival.webp" width="480" height="643" loading="lazy" decoding="async" alt="">
+      <a class="fan fan--solo reveal" href="on-the-clock" aria-label="Play Poop Profit: On the Clock">
+        <img src="images/overtime-card-survival.webp" width="480" height="643" loading="lazy" decoding="async" alt="Survival of the Shittest">
       </a>
       <div class="reveal">
         <p class="eyebrow eyebrow--gold">New · A Poop Profit original</p>
-        <h2 id="game-title">Poop Profit: <span>Overtime</span></h2>
+        <h2 id="game-title">Poop Profit: <span>On the Clock</span></h2>
         <p class="game__pitch">Corporate wants to cut paid bathroom breaks. Herman Bowels disagrees. A free one-thumb survival game that runs right in your browser.</p>
         <ul class="game__facts">
-          <li><b>2</b> levels + <b>Survival</b></li>
+          <li><b>Endless</b> survival</li>
           <li><b>5</b> weapons that evolve</li>
           <li>A boss every <b>3</b> minutes</li>
         </ul>
@@ -644,7 +645,7 @@ html.js .reveal.is-in{opacity:1;transform:none}
         <p class="board__foot"><span id="boardGoal"></span><a href="games/">See the full leaderboard</a></p>
         </div>
         <div class="game__cta">
-          <a class="btn btn--gold btn--lg" href="overtime">
+          <a class="btn btn--gold btn--lg" href="on-the-clock">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play now
           </a>
           <span>Free. No download. Plays on your phone.</span>
@@ -770,7 +771,7 @@ html.js .reveal.is-in{opacity:1;transform:none}
     <img src="images/pp-wordmark-640.webp" width="640" height="213" loading="lazy" decoding="async" alt="PoopProfit.com">
     <p>Satire. Not financial advice. Not plumbing advice. © 2026</p>
     <nav aria-label="Footer">
-      <a href="overtime">Overtime: The Game</a>
+      <a href="on-the-clock">On the Clock: The Game</a>
       <a href="games/">Games and Leaderboard</a>
       <a href="poo-calculator/">UK Poo Calculator</a>
       <a href="privacy.html">Privacy Policy</a>
@@ -782,7 +783,7 @@ html.js .reveal.is-in{opacity:1;transform:none}
   <a class="btn btn--primary" href="app.html">Try as guest
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
   </a>
-  <a class="btn btn--gold" href="overtime">
+  <a class="btn btn--gold" href="on-the-clock">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play
   </a>
 </div>

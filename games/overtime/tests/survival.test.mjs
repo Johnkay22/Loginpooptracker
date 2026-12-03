@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {Game,WEAPONS,PASSIVES,EVOLUTIONS,SURVIVAL,survivalPromotionCost,promotionCost} from '../dist/engine.mjs';
-import {STAGES,MODES,SURVIVAL_ID,SURVIVAL_STAGE,stageFor,canPlayStage} from '../dist/stages.mjs';
+import {STAGES,MODES,ALL_MODES,SURVIVAL_ID,SURVIVAL_STAGE,stageFor,canPlayStage} from '../dist/stages.mjs';
 import {fresh,normalize,settle} from '../dist/progress.mjs';
 
 const S=SURVIVAL,T=S.tierSeconds;
@@ -16,7 +16,8 @@ const bosses=g=>g.enemies.filter(e=>e.boss);
 
 // 1. The mode: listed on the menu, open from the start, endless, and the two stages are untouched.
 assert.equal(STAGES.length,2,'the two stages are unchanged');
-assert.deepEqual(MODES.map(m=>m.id),[1,2,SURVIVAL_ID]);
+assert.deepEqual(ALL_MODES.map(m=>m.id),[1,2,SURVIVAL_ID],'level modes stay registered');
+assert.deepEqual(MODES.map(m=>m.id),[SURVIVAL_ID],'live menu is survival only while LEVEL_MODES_ENABLED is false');
 assert.equal(stageFor(SURVIVAL_ID),SURVIVAL_STAGE);assert.equal(SURVIVAL_STAGE.name,'Survival of the Shittest');
 assert.ok(canPlayStage(fresh(),SURVIVAL_ID),'survival is open from the first visit');
 assert.equal(new Game(()=>.5,{},0,'plunger',1).endless,false);assert.equal(new Game(()=>.5,{},0,'plunger',SURVIVAL_ID).endless,true);
