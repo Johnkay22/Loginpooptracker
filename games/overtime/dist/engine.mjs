@@ -17,16 +17,16 @@ export const promotionCost=level=>Math.floor(6+level*4.5+level*level*.35);
 export const SURVIVAL={
  tierSeconds:180,          // enemies step up, and a boss arrives, this often
  tierHealth:2.3,           // from healthFrom on, enemy health multiplies by this every tierSeconds, climbing smoothly, on top of the steady growth over time
- healthFrom:210,           // seconds before that extra health growth starts (Build 28: was 150, which piled onto the first boss)
+ healthFrom:240,           // seconds before that extra health growth starts (Build 28: was 150, which piled onto the first boss; Dec 6: was 210)
  lateFrom:360,lateHealth:1.9, // from lateFrom on the multiple per tierSeconds eases to lateHealth, so strong builds can push further
  tierSpeed:.05,            // extra enemy speed per tier...
  speedCap:1.3,             // ...up to this multiple, so nothing outruns Herman
  tierDamage:.15,           // extra enemy and boss-slam damage per tier
  openingGrace:4,           // seconds of half-pace spawns at the very start
  spawnStart:.5,            // seconds between spawns at 0:00 (stage mode starts at 0.9)
- rampHold:120,rampDone:270, // Build 28: the spawn gap shrinks as before until rampHold, then eases down to spawnFloor by rampDone (it used to get there by 2:53)
+ rampHold:120,rampDone:330, // Build 28: the spawn gap shrinks as before until rampHold, then eases down to spawnFloor by rampDone (it used to get there by 2:53; Dec 6: was 270)
  spawnFloor:.12,           // fastest spawn gap in tier 1...
- tierSpawn:.012,           // ...shrinking this much per tier...
+ tierSpawn:.008,           // ...shrinking this much per tier (Dec 6: was .012)...
  spawnMin:.06,             // ...but never below this
  enemyCap:240,tierCap:20,capMax:320, // most enemies alive at once: base, extra per tier, ceiling
  runnerFrom:6,guardFrom:20, // seconds before runners and guards join
@@ -39,7 +39,7 @@ export const SURVIVAL={
  bossHP:7000,bossGrowth:1,  // boss health: this, plus this share again for each boss before it, times the health climb above
  bossCash:40,bossKits:2,   // what a beaten boss drops besides the briefcase
  weaponSlots:4,perkSlots:3, // most weapons (Stink Bomb counts) and perks one run can hold
- earlyEase:.35,easeIn:[45,120],easeOut:[240,360], // Build 32: regular enemies have this much less health while the player is still building (full from easeIn[1] to easeOut[0], fading at both ends)
+ earlyEase:.35,easeIn:[45,120],easeOut:[300,420], // Build 32: regular enemies have this much less health while the player is still building (full from easeIn[1] to easeOut[0], fading at both ends)
  promoRate:.55,            // Build 32: share of each coin that fills the promotion bar in Survival (Petty Cash is unaffected)
  firstCost:12,             // coins for the first promotion
  kitHeal:25,kitHealPerTier:3,kitHealMax:40, // health per first aid kit (Build 28: was 16, about one hit)
@@ -50,7 +50,7 @@ export const SURVIVAL={
  // Build 32: Middle Managers. Big guards that shrug off knockback (TP rings, flushes, the Air Horn barely move them),
  // so a fully built Herman can't stand still behind his weapons. Slower than Herman, so a moving player outwalks them.
  // They come a little faster every tier, with more allowed at once, and no ceiling: every run ends eventually.
- managerFrom:240,managerGap:14,managerGapTier:2,managerGapMin:4,managerCap:6,managerCapTier:3,managerHP:20,managerSpeed:120,managerDamage:1.5,managerR:26,
+ managerFrom:300,managerGap:14,managerGapTier:2,managerGapMin:4,managerCap:6,managerCapTier:3,managerHP:20,managerSpeed:120,managerDamage:1.5,managerR:26,
  goldAt:[0,0,0],           // Build 30 put gold on a clock (3:00, 4:00, 5:00). Build 32: only bosses drop briefcases, so gold can't come before the 3:00 boss anyway; the clock is off
 };
 // Coins for each later promotion in survival. Steeper than stage mode so a long run paces at about 3 a minute.
@@ -67,7 +67,9 @@ export class Game{
  hitSound(e,weapon){
   if(e.hp<=0){if(!e.boss)this.event('ko','');return;}
   // Build 31: Johnny cut the Plungerang hit (squeak) and the executive and boss grunt (groan); knockouts still sound.
-  if(!weapon||weapon==='bomb'||weapon==='bidet'||weapon==='wet'||weapon==='plunger'||e.type==='exec')return;
+  // Dec 6: Johnny cut the Silent But Deadly hit too. Gas clouds damage every frame, so it played about 3 times a second
+  // nonstop; the puff when a cloud drops still sounds.
+  if(!weapon||weapon==='bomb'||weapon==='bidet'||weapon==='wet'||weapon==='plunger'||weapon==='gas'||e.type==='exec')return;
   this.event('hit-'+weapon,'');
  }
  hit(e,amount,weapon){if(e.hp<=0||this.state==='won'||this.state==='lost')return;amount*=1+(this.perks.damage||0)*.06+this.passives.chili*.15+this.boostTotal();e.hp-=amount;if(e.type==='supply'){e.flash=.12;if(e.hp<=0)this.openBox(e);return;}if(amount>=8&&e.flash===0&&this.numbers.length<45)this.numbers.push({x:e.x,y:e.y-22,text:Math.round(amount),t:0,life:.65,color:'#fff3c8'});e.flash=.12;this.hitSound(e,weapon);if(e.hp<=0){this.kills++;this.combo++;this.comboTime=2.5;this.bestCombo=Math.max(this.bestCombo,this.combo);if(this.combo%25===0)this.event('combo',this.combo+' KOs · KEEP IT GOING');if(this.kills%60===0){this.drops.push({x:e.x,y:e.y,magnet:true,value:0});}let value=e.type==='exec'?14:e.type==='guard'?4:1;if(e.boss&&this.endless)value=SURVIVAL.bossCash;if(!e.boss||this.endless)this.drops.push({x:e.x,y:e.y+(this.endless&&e.type==='exec'?26:0),value,heal:false});if(e.type==='exec'){if(e.boss&&!this.endless)this.bossDefeated=true;else if(e.boss||!this.endless)this.drops.push({x:e.x,y:e.y,chest:true,value:0});else{this.dropMystery(e.x-28,e.y,'EXECUTIVE DROPPED');this.drops.push({x:clamp(e.x+28,80,1720),y:e.y,heal:true,value:0,life:this.kitLife()});}if(e.boss&&this.endless){this.bossesBeaten++;for(let i=0;i<SURVIVAL.bossKits;i++)this.drops.push({x:clamp(e.x+(i*2-1)*46,80,1720),y:e.y,heal:true,value:0,life:this.kitLife()});}this.stopped++;this.event('exec',this.endless?(e.boss?'BOSS DEFEATED · GRAB THE BRIEFCASE':'EXECUTIVE DEFEATED · MYSTERY ITEM + FIRST AID'):'EXECUTIVE DEFEATED');}this.fx.push({x:e.x,y:e.y,t:0,life:.35,r:25,color:e.type==='exec'?'#ffcc67':'#91dcbe'});}}

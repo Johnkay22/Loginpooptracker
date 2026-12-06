@@ -21,16 +21,16 @@ const quiet=(stage=SURVIVAL_ID)=>{const g=new Game(rng(1),{},0,'plunger',stage);
 {const g=quiet();g.boosts=0;assert.equal(g.boostTotal(),0);g.boosts=1;assert.ok(Math.abs(g.boostTotal()-.1)<1e-9);g.boosts=2;assert.ok(Math.abs(g.boostTotal()-.188)<1e-9);
  g.boosts=200;assert.ok(g.boostTotal()<.834&&g.boostTotal()>.83,'ceiling '+g.boostTotal().toFixed(3));}
 
-// 3. Middle Managers: Survival only, from 4:00, tough, slower than Herman, the first one announced.
-assert.equal(S.managerFrom,240);
-{const g=quiet();g.nextManagerAt=undefined;g.t=239;g.stepManagers();assert.equal(g.enemies.length,0,'none before 4:00');
- g.t=240;const m=g.stepManagers();assert.ok(m&&m.manager,'first one at 4:00');assert.equal(m.speed,S.managerSpeed);assert.ok(m.speed<g.movementSpeed(),'Herman can outwalk them');
- const guard=quiet();guard.t=240;const plain=guard.spawn('guard',100,100);assert.ok(Math.abs(m.max/plain.max-S.managerHP)<1e-6,'8x a guard');
+// 3. Middle Managers: Survival only, from 5:00 (Dec 6: was 4:00), tough, slower than Herman, the first one announced.
+assert.equal(S.managerFrom,300); // Dec 6: was 240 (4:00)
+{const g=quiet();g.nextManagerAt=undefined;g.t=299;g.stepManagers();assert.equal(g.enemies.length,0,'none before 5:00');
+ g.t=300;const m=g.stepManagers();assert.ok(m&&m.manager,'first one at 5:00');assert.equal(m.speed,S.managerSpeed);assert.ok(m.speed<g.movementSpeed(),'Herman can outwalk them');
+ const guard=quiet();guard.t=300;const plain=guard.spawn('guard',100,100);assert.ok(Math.abs(m.max/plain.max-S.managerHP)<1e-6,'8x a guard');
  assert.ok(g.events.some(e=>e.type==='manager'));g.events.length=0;g.t=g.nextManagerAt;g.stepManagers();assert.ok(!g.events.some(e=>e.type==='manager'),'banner only once');}
 {const g=new Game(rng(2),{},0,'plunger',1);g.t=600;g.stepManagers();assert.equal(g.enemies.filter(e=>e.manager).length,0,'not in the levels');}
 // They come faster each tier and more are allowed, with no ceiling.
 {const gap=t=>Math.max(S.managerGapMin,S.managerGap-t*S.managerGapTier);assert.deepEqual([1,2,3,5].map(gap),[12,10,8,4]);
- const g=quiet();g.nextManagerAt=undefined;g.t=240;g.tier=1;for(let i=0;i<40;i++){g.nextManagerAt=0;g.stepManagers();}assert.equal(g.enemies.filter(e=>e.manager).length,S.managerCap+S.managerCapTier,'cap 9 in tier 1');
+ const g=quiet();g.nextManagerAt=undefined;g.t=S.managerFrom;g.tier=1;for(let i=0;i<40;i++){g.nextManagerAt=0;g.stepManagers();}assert.equal(g.enemies.filter(e=>e.manager).length,S.managerCap+S.managerCapTier,'cap 9 in tier 1');
  g.tier=4;for(let i=0;i<40;i++){g.nextManagerAt=0;g.stepManagers();}assert.equal(g.enemies.filter(e=>e.manager).length,S.managerCap+4*S.managerCapTier,'cap grows each tier');}
 
 // 4. Knockback: rings and flushes shove regular enemies but barely move a manager.
@@ -59,9 +59,9 @@ assert.equal(S.managerFrom,240);
 assert.equal(S.promoRate,.55);
 {const g=quiet();g.drops.push({x:g.player.x,y:g.player.y,value:10});g.step(.05,{x:0,y:0});assert.ok(Math.abs(g.xp-5.5)<1e-9,'a 10 coin pickup fills 5.5 of the bar');assert.equal(g.tokens,10,'Petty Cash is unaffected');
  const h=new Game(rng(1),{},0,'plunger',1);h.spawnCd=1e9;h.drops.push({x:h.player.x,y:h.player.y,value:10});h.step(.05,{x:0,y:0});assert.equal(h.xp,10,'the levels are unchanged');}
-// Enemies ease off while the player is still building: 35% less health from 2:00 to 4:00, fading in from 0:45 and out by 6:00.
+// Enemies ease off while the player is still building: 35% less health from 2:00 to 5:00, fading in from 0:45 and out by 7:00 (Dec 6: was 4:00 and 6:00).
 assert.equal(S.earlyEase,.35);
-{const g=quiet();const at=t=>{g.t=t;return g.easeScale();};assert.equal(at(30),1);assert.ok(Math.abs(at(150)-.65)<1e-9);assert.ok(Math.abs(at(300)-.825)<1e-9);assert.equal(at(400),1);
+{const g=quiet();const at=t=>{g.t=t;return g.easeScale();};assert.equal(at(30),1);assert.ok(Math.abs(at(150)-.65)<1e-9);assert.ok(Math.abs(at(300)-.65)<1e-9);assert.ok(Math.abs(at(360)-.825)<1e-9);assert.equal(at(430),1);
  g.t=150;const e=g.spawn('worker',100,100),h=new Game(rng(1),{},0,'plunger',1);h.t=150;assert.ok(h.spawn('worker',100,100).max>0,'levels untouched');}
 assert.equal(S.managerHP,20);
 
