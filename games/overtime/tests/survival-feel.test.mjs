@@ -33,7 +33,7 @@ const gapAt=(g,t)=>{g.t=t;g.tier=Math.floor(t/T);return g.spawnGap();};
  const at=t=>{g.t=t;return g.healthScale();};
  assert.ok(at(540)<2.3**((540-150)/180)*.7,'the 9:00 wall is lower than before');
  assert.ok(S.lateHealth<S.tierHealth&&S.lateHealth>1.5,'late growth is gentler but still climbs');
- assert.ok(at(1200)>40,'the run still ends: health keeps multiplying');}
+ assert.ok(at(1200)>30,'the run still ends: health keeps multiplying');} // Dec 6: healthFrom moved to 4:00, so 20:00 is about 35x (was over 40x)
 
 // 3. Rushes: every rushGap until rushLateFrom, every rushGapLate after, and never within rushBossGap of a boss.
 {const g=new Game(rng(5),{},0,'plunger',SURVIVAL_ID);g.player.max=1e9;g.player.hp=1e9;const rushes=[],bossAt=[];let seen=0;

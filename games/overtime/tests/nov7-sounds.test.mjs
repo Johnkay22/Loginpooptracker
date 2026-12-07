@@ -14,7 +14,7 @@ const types=g=>g.events.map(e=>e.type);
 const take=g=>g.events.splice(0).map(e=>e.type);
 
 // 1. A blow that doesn't knock out plays that weapon's hit sound.
-for(const weapon of ['tp','gas','flush']){ // Build 31: the Plungerang hit is silent
+for(const weapon of ['tp','flush']){ // Build 31: the Plungerang hit is silent; Dec 6: the gas hit is silent
   const g=quiet();const guard=g.spawn('guard',1000,900);
   g.hit(guard,1,weapon);
   assert.deepEqual(take(g),['hit-'+weapon],weapon+' hit sound');
@@ -30,7 +30,8 @@ for(const weapon of ['tp','gas','flush']){ // Build 31: the Plungerang hit is si
 {const g=quiet();g.t=180;g.step(.05);take(g);g.hit(g.boss,1e9,'plunger');assert.ok(!types(g).includes('ko'));}
 // 6. Every weapon passes its name to hit() when it actually fires.
 {const g=quiet();const w=g.spawn('guard',1000,900);g.hit(w,1,'plunger');assert.deepEqual(take(g),[],'Build 31: no Plungerang squeak');}
-for(const [weapon,expected] of [['tp','hit-tp'],['gas','hit-gas'],['flush','hit-flush']]){
+{const g=quiet();const guard=g.spawn('guard',1000,900);g.hit(guard,1,'gas');assert.deepEqual(take(g),[],'Dec 6: no Silent But Deadly hit sound');}
+for(const [weapon,expected] of [['tp','hit-tp'],['flush','hit-flush']]){
   const g=quiet();g.weapons[weapon]=1;g.cd[weapon]=0;
   const guard=g.spawn('guard',g.player.x+(weapon==='tp'?66:40),g.player.y);guard.hp=1e6;guard.speed=0;
   const seen=new Set();for(let i=0;i<60;i++){g.step(.05);for(const t of take(g))seen.add(t);}

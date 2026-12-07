@@ -237,6 +237,16 @@ A third mode on the menu card (the ∞ entry). The run never ends and time survi
 ## Build 22: Break Room buttons are gold (made with Claude, Nov 15)
 - Johnny picked gold over the mockup's cyan, so the Break Room's buy buttons, selected weapon, difficulty switch and BACK TO MENU now match the menu, promotion and end screens. Colours only; nothing else changed.
 
+## Build 35: calmer after 3:00, Silent But Deadly hit sound cut (made with Claude, Dec 6)
+Johnny's playtest: survival feels fine until 3:00, then gets too hard too fast, and "the whole thing should just slow down a little." Cause: Build 32 slowed promotions to 55% while the enemy curve stayed the same, so the 3:00 to 6:00 stretch piled up on a weaker Herman. The test bot agreed: the dodging bot that picks for evolutions had a median run of 2:49 with 5 of 12 past 3:00 (it was 11:11 or more at Build 28). **The first 3 minutes are unchanged.**
+- **Spawns reach full pace at 5:30** (`rampDone` 330, was 270 = 4:30), and each later tier speeds spawns up less (`tierSpawn` .008, was .012).
+- **Extra enemy health growth starts at 4:00** (`healthFrom` 240, was 210 = 3:30). It still multiplies forever, so every run ends (about 35x at 20:00).
+- **Middle Managers arrive at 5:00** (`managerFrom` 300, was 240).
+- **The early ease lasts longer:** regular enemies keep their 35% health discount until 5:00 and it fades out by 7:00 (`easeOut` [300,420], was [240,360]).
+- **Unlimited-health bot, damage it would have taken per minute, before to after:** minute 4: 242 to 176, minute 5: 477 to 190, minute 6: 223 to 301, minute 7: 592 to 454. Average enemies alive at minute 5: 53 to 35. After about minute 9 it is roughly the same, since slower spawns also mean fewer coins.
+- **Sound:** Johnny found the "agh agh agh" that started once Silent But Deadly was picked. Gas clouds damage every frame, so its hit sound (`hit-gas`) played about 3 times a second, nonstop, while anything stood in a cloud. `hitSound()` in `engine.mjs` no longer raises it, the same way the Plungerang squeak was cut in Build 31. The puff when a cloud drops still sounds, and the clip stays in `SFX_FILES` in case it comes back.
+- `BUILD` is 35 because the rules changed; leaderboard times are tagged 35. Tests updated: `nov7-sounds` (gas hit is silent), `no-camping` (managers from 5:00), `survival-feel` (20:00 health check).
+
 ## Build 34: review fixes (made with Claude, Nov 30)
 Fixes from a code review of the live game. Rules that change difficulty are marked.
 - **Extra Hot Sauce shows the real number.** The HUD used to add 10% per bottle; since Build 32 each bottle adds less, so 10 bottles showed +100% while giving +60%. The HUD, the promotion card (now shows what the next bottle adds) and the pause tip use the real figure.

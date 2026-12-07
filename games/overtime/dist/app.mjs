@@ -5,7 +5,7 @@ import {Game,WEAPONS,PASSIVES,EVOLUTIONS,RECOVERY_SECONDS,SURVIVAL,clamp} from '
 import {createBoard} from './leaderboard.mjs';
 import {ITEMS,MYSTERY,INTRO} from './mystery.mjs';import {tipsFor,takeTip,TIP_ICONS} from './tips.mjs';import {slidesFor} from './howto.mjs';import {rivalsFrom,passRivals} from './rivals.mjs';import {createVoice,VOICE_CLIPS} from './voice.mjs';import {MUSIC,hasMusic,trackFor,createMusicPlayer} from './music.mjs';import {shareMessage,sendShare} from './share.mjs';import {track as logEvent,timeBand,modeName} from './track.mjs';
 // Build number sent with leaderboard times, so times from before a retune can be told apart.
-const BUILD=34;const board=createBoard({build:BUILD});
+const BUILD=35;const board=createBoard({build:BUILD});
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
 const brandPortrait=new Image();brandPortrait.src='assets/herman-brand.jpg';const herman=new Image();herman.src='assets/herman-battle.png';const hermanWalk=new Image();hermanWalk.src='assets/herman-walk.png';const enemySheet=new Image();enemySheet.src='assets/corporate-sprites.png';
 // Build 32: Johnny's Middle Manager, one 512x768 frame like the ones on the enemy sheet.
