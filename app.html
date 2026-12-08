@@ -5399,6 +5399,29 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         gtag("event", eventName, params || {});
       }
 
+      // On the Clock pop-up stats for /admin. Sends the pop-up button taps to the database through
+      // game_log_event() with the same anonymous per-browser player id the game uses (pp_game_player),
+      // so a tap on "Play" can be matched to the run that follows. Nothing about the account is sent.
+      // Skipped on a developer's machine and on pull request previews. Never throws.
+      function logGameFunnel(eventName) {
+        try {
+          if (location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\/pr-preview\//.test(location.pathname)) return;
+          var key = "pp_game_player", id = null;
+          try { id = localStorage.getItem(key); } catch (e) {}
+          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || "")) {
+            id = (window.crypto && typeof crypto.randomUUID === "function") ? crypto.randomUUID()
+              : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+            try { localStorage.setItem(key, id); } catch (e) {}
+          }
+          fetch(SUPABASE_URL + "/rest/v1/rpc/game_log_event", {
+            method: "POST",
+            keepalive: true,
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY },
+            body: JSON.stringify({ p_event: eventName, p_player: id, p_run: null, p_data: {} })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
       // Convert an exact numeric value into a coarse bucket string before it is
       // ever sent to Google Analytics. Exact financial and duration values must
       // NEVER leave the browser; only these bucket labels do. This does not
@@ -6494,7 +6517,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         modal.classList.add("open");
         modal.setAttribute("aria-hidden", "false");
         document.body.classList.add("wallet-modal-open");
-        trackCoreEvent("core_overtime_invite_shown");
+        trackCoreEvent("core_overtime_invite_shown"); logGameFunnel("invite_shown");
       }
 
       function closeOvertimeInviteModal() {
@@ -6506,10 +6529,10 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       }
 
       function playOvertimeFromInvite() {
-        trackCoreEvent("core_overtime_invite_play");
+        trackCoreEvent("core_overtime_invite_play"); logGameFunnel("invite_play");
         closeOvertimeInviteModal();
         // Timer state is already persisted; Overtime opens at the game menu.
-        window.location.href = "on-the-clock";
+        window.location.href = "on-the-clock?from=timer";
       }
 
       // Session start order: TP tip first (if not previously hidden), then Overtime invite.
@@ -7311,20 +7334,20 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
         if (overtimeInviteLater) {
           overtimeInviteLater.addEventListener("click", function () {
-            trackCoreEvent("core_overtime_invite_later");
+            trackCoreEvent("core_overtime_invite_later"); logGameFunnel("invite_later");
             closeOvertimeInviteModal();
           });
         }
         if (overtimeInviteClose) {
           overtimeInviteClose.addEventListener("click", function () {
-            trackCoreEvent("core_overtime_invite_dismiss");
+            trackCoreEvent("core_overtime_invite_dismiss"); logGameFunnel("invite_dismiss");
             closeOvertimeInviteModal();
           });
         }
         if (overtimeInviteModal) {
           overtimeInviteModal.addEventListener("click", function (event) {
             if (event.target === overtimeInviteModal) {
-              trackCoreEvent("core_overtime_invite_dismiss");
+              trackCoreEvent("core_overtime_invite_dismiss"); logGameFunnel("invite_dismiss");
               closeOvertimeInviteModal();
             }
           });
