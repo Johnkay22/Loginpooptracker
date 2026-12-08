@@ -6546,6 +6546,31 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         openOvertimeInviteModal();
       }
 
+      // Stop must clear in-session tips/invites before the result sheet opens.
+      // Otherwise the TP tip (z-index 280) or Overtime invite (340) stays above
+      // the guest result / rating sheet (130/150) and "Got it" can still chain
+      // the invite on top of the result.
+      function dismissSessionStartModals() {
+        pendingOvertimeInviteAfterTp = false;
+        if (tpInfoModal && tpInfoModal.classList.contains("open")) {
+          if (tpInfoDontShow && tpInfoDontShow.checked) {
+            try {
+              if (window.localStorage) window.localStorage.setItem(TP_INFO_DISMISSED_KEY, "1");
+            } catch (_error) {
+              // Ignore storage failures.
+            }
+          }
+          tpInfoModal.classList.remove("open");
+          tpInfoModal.setAttribute("aria-hidden", "true");
+        }
+        // Only touch the invite if it's actually up, so we never pull the page
+        // scroll lock out from under some other open sheet.
+        var invite = document.getElementById("overtimeInviteModal");
+        if (invite && invite.classList.contains("open")) {
+          closeOvertimeInviteModal();
+        }
+      }
+
       function readTpSquaresValue(inputEl) {
         if (!inputEl) return null;
         var raw = String(inputEl.value || "").trim();
@@ -6633,9 +6658,13 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
         tpInfoModal.classList.remove("open");
         tpInfoModal.setAttribute("aria-hidden", "true");
+        // Only chain the in-session game invite while a session is still running.
+        // After stop, the result sheet owns the screen.
         if (pendingOvertimeInviteAfterTp) {
           pendingOvertimeInviteAfterTp = false;
-          openOvertimeInviteModal();
+          if (state.activeSessionStartMs) {
+            openOvertimeInviteModal();
+          }
         }
       }
 
@@ -8127,6 +8156,9 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         var durationSeconds = Math.max(1, Math.floor((endedAt - startedAt) / 1000));
         var hourly = getEffectiveHourlyWage();
         var earnings = (hourly / 3600) * durationSeconds;
+        // Clear start-of-session overlays before nulling the active timestamp so
+        // closeTpInfoModal's session check (if somehow hit) also skips the invite.
+        dismissSessionStartModals();
         state.activeSessionStartMs = null;
         lastMilestoneAnnounced = 0;
         hideMilestoneCelebration();
