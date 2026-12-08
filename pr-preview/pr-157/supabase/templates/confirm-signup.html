@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Confirm your email for Poop Profit</title>
+<style>
+  body{margin:0;padding:0;background:#050a16}
+  a{color:#5aa7ff}
+  @media (max-width:600px){
+    .pp-card{border-radius:0!important}
+    .pp-pad{padding-left:24px!important;padding-right:24px!important}
+    .pp-h1{font-size:26px!important;line-height:32px!important}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#050a16;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#050a16;font-size:1px;line-height:1px;">One tap and every break you log gets counted, synced and saved.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#050a16" style="background:#050a16;">
+  <tr>
+    <td align="center" style="padding:28px 12px 36px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <tr>
+          <td align="center" style="padding:0 0 18px;">
+            <a href="https://www.poopprofit.com" style="text-decoration:none;"><img src="https://www.poopprofit.com/email/logo.png" width="220" alt="Poop Profit" style="display:block;width:220px;max-width:70%;height:auto;border:0;"></a>
+          </td>
+        </tr>
+        <tr>
+          <td class="pp-card" bgcolor="#0a1226" style="background:#0a1226;border:1px solid #1b2a4a;border-radius:20px;overflow:hidden;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#0e1a36" style="background:#0e1a36;background-image:radial-gradient(circle at 50% 70%,#1d3d78 0%,#0e1a36 62%);padding:26px 0 0;">
+                  <img src="https://www.poopprofit.com/email/herman.png" width="170" alt="Herman Bowels, Founder and CEO of Poop Profit, holding a fan of cash" style="display:block;width:170px;height:auto;border:0;">
+                </td>
+              </tr>
+              <tr>
+                <td class="pp-pad" style="padding:30px 40px 8px;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0 0 10px;font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:#e0a64b;font-weight:700;">Account opening</p>
+                  <h1 class="pp-h1" style="margin:0 0 16px;font-size:30px;line-height:36px;font-weight:800;color:#f2f5fb;">One signature and your breaks are on the books.</h1>
+                  <p style="margin:0 0 14px;font-size:16px;line-height:25px;color:#c9d3e6;">Herman Bowels here, Founder and CEO. Tap the button to confirm <strong style="color:#f2f5fb;">{{ .Email }}</strong> and open your Poop Profit account.</p><p style="margin:0 0 14px;font-size:16px;line-height:25px;color:#c9d3e6;">From now on, every bathroom break you log gets counted, synced across your devices, and filed in your portfolio. The money was already yours. Now there are receipts.</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="pp-pad" align="left" style="padding:14px 40px 6px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" bgcolor="#2f8bff" style="border-radius:12px;background:#2f8bff;">
+                        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 30px;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:800;color:#04122b;text-decoration:none;border-radius:12px;">Confirm my email</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <tr>
+                <td class="pp-pad" style="padding:20px 40px 6px;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0 0 6px;font-size:13px;line-height:20px;color:#8fa0bd;">This link works once and expires soon. Didn't sign up? Ignore this email and nothing happens.</p>
+                </td>
+              </tr>
+              <tr>
+                <td class="pp-pad" style="padding:10px 40px 30px;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0;font-size:12px;line-height:18px;color:#6b7c99;">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#5aa7ff;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+                </td>
+              </tr>
+              <tr>
+                <td class="pp-pad" style="padding:20px 40px 26px;border-top:1px solid #1b2a4a;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                  <p style="margin:0 0 2px;font-size:15px;line-height:22px;color:#f2f5fb;font-weight:700;">Herman Bowels</p>
+                  <p style="margin:0;font-size:13px;line-height:20px;color:#8fa0bd;">Founder and CEO, Poop Profit</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:22px 24px 0;font-family:'Plus Jakarta Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <p style="margin:0 0 6px;font-size:12px;line-height:18px;color:#6b7c99;">You got this because someone entered {{ .Email }} at poopprofit.com.<br>This is a one-time account email, not a mailing list.</p>
+            <p style="margin:0;font-size:12px;line-height:18px;color:#6b7c99;"><a href="https://www.poopprofit.com" style="color:#8fa0bd;text-decoration:underline;">poopprofit.com</a> &nbsp;&#183;&nbsp; <a href="https://www.poopprofit.com/privacy.html" style="color:#8fa0bd;text-decoration:underline;">Privacy</a> &nbsp;&#183;&nbsp; <a href="mailto:poopprofit@gmail.com" style="color:#8fa0bd;text-decoration:underline;">Contact</a></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
