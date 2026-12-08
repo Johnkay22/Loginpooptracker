@@ -149,6 +149,35 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.spinner{animation-duration:2s}}
 
+  /* On the Clock game section */
+  .g-h{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin:22px 0 10px}
+  .g-h:first-of-type{margin-top:6px}
+  .g-h small{font-family:'Inter',sans-serif;font-weight:400;font-size:12px;color:var(--muted);margin-left:8px}
+  .gchip{font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+  .gchip.active{background:var(--brown);border-color:var(--brown);color:#fff}
+  .g-toggle{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .g-toggle input{accent-color:var(--brown);width:15px;height:15px}
+  .g-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .g-chart-title{font-size:13px;font-weight:600;margin-bottom:2px}
+  .g-chart-sub{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .bar.runs{background:var(--gold)}
+  .bar.ends{background:var(--brown)}
+  .bar.ends.spike{background:#B5562A}
+  .chart-x.alive span{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--ink);font-size:10.5px}
+  .chart-row-label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+  .g-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:12px}
+  .funnel-row{margin-bottom:12px}
+  .funnel-row:last-child{margin-bottom:0}
+  .funnel-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:4px}
+  .funnel-top b{font-family:'Space Grotesk',sans-serif}
+  .funnel-top .dim{font-size:12px}
+  .funnel-track{height:10px;border-radius:99px;background:#F1ECE4;overflow:hidden}
+  .funnel-fill{height:100%;border-radius:99px;background:var(--gold)}
+  .g-sources{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .g-sources .pill{background:#F3EAD9;color:var(--brown)}
+  .g-err{color:#A4561F;font-size:13px}
+  @media (max-width:640px){.chart-x.alive span{font-size:9px}.chart-x span{font-size:10px}#gameSection .chart{gap:3px}#gameSection .chart-x{gap:3px}}
+
   .hidden{display:none!important}
   @media (max-width:640px){
     .card .value{font-size:25px}
@@ -239,6 +268,72 @@
         <div class="label">Sessions today</div>
         <div class="value" id="s-sess-today"></div>
         <div class="hint">Bathroom sessions logged since midnight UTC.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameSection">
+    <h2>On the Clock<span class="sub">anonymous game stats, one random ID per browser, your own browsers left out</span></h2>
+    <div class="toolbar">
+      <div class="chips" id="gameRange">
+        <button class="gchip" data-days="1">Today</button>
+        <button class="gchip active" data-days="7">7 days</button>
+        <button class="gchip" data-days="30">30 days</button>
+        <button class="gchip" data-days="90">90 days</button>
+      </div>
+      <label class="g-toggle"><input type="checkbox" id="gameIncludeMe"> Include my own runs</label>
+      <span class="count-note" id="gameSince"></span>
+    </div>
+    <div id="gameError" class="g-err hidden"></div>
+    <div id="gameBody">
+
+      <h3 class="g-h">Plays and players</h3>
+      <div class="grid">
+        <div class="card gold"><div class="label">Runs started</div><div class="value" id="g-runs"></div><div class="hint" id="g-runs-hint"></div></div>
+        <div class="card"><div class="label">Players</div><div class="value" id="g-players"></div><div class="hint" id="g-players-hint"></div></div>
+        <div class="card green"><div class="label">Came back</div><div class="value" id="g-returning"></div><div class="hint">Players who started runs on 2 or more different days in this range.</div></div>
+        <div class="card"><div class="label">Runs per player</div><div class="value" id="g-rpp"></div><div class="hint">Average runs for each player who started at least one.</div></div>
+        <div class="card"><div class="label">Opened, never played</div><div class="value" id="g-bounce"></div><div class="hint" id="g-bounce-hint"></div></div>
+        <div class="card"><div class="label">Left mid-run</div><div class="value" id="g-unfinished"></div><div class="hint">Runs started but never ended (closed the tab or left). Counted after 30 minutes.</div></div>
+      </div>
+      <div class="chart-card" style="margin-top:12px">
+        <div class="g-chart-title">Runs per day</div>
+        <div class="g-chart-sub">Number on top = runs that day. Chicago time.</div>
+        <div id="gameDayChart"></div>
+        <div class="g-note">Where visitors came from:</div>
+        <div class="g-sources" id="gameSources"></div>
+      </div>
+
+      <h3 class="g-h">Difficulty<small>Survival of the Shittest, finished runs only</small></h3>
+      <div class="grid">
+        <div class="card"><div class="label">Typical run</div><div class="value" id="g-median"></div><div class="hint" id="g-median-hint"></div></div>
+        <div class="card gold"><div class="label">Made it past 3:00</div><div class="value" id="g-3m"></div><div class="hint" id="g-3m-hint"></div></div>
+        <div class="card"><div class="label">Beat the first boss</div><div class="value" id="g-boss"></div><div class="hint">Runs that knocked out at least one boss.</div></div>
+        <div class="card"><div class="label">Past 6:00</div><div class="value" id="g-6m"></div><div class="hint" id="g-6m-hint"></div></div>
+        <div class="card green"><div class="label">Best run</div><div class="value" id="g-best"></div><div class="hint" id="g-best-hint"></div></div>
+      </div>
+      <div class="chart-card" style="margin-top:12px">
+        <div class="g-chart-title">Where runs end</div>
+        <div class="g-chart-sub">Bars = runs that ended during that minute of play (3m = between 3:00 and 4:00). The orange bar is the biggest drop-off. Bottom row = % of runs still going at that point.</div>
+        <div id="gameCurve"></div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table class="mini" id="gameKillers"></table>
+      </div>
+
+      <h3 class="g-h">Funnel</h3>
+      <div class="g-two">
+        <div class="chart-card">
+          <div class="g-chart-title">Timer pop-up to a real run</div>
+          <div class="g-chart-sub">Browsers at each step. "Started a run" means within an hour of tapping Play.</div>
+          <div id="gameFunnel"></div>
+          <div class="g-note" id="gameFunnelNote"></div>
+        </div>
+        <div class="chart-card">
+          <div class="g-chart-title">First visit</div>
+          <div class="g-chart-sub">The How to Play cards shown on a player's first CLOCK IN.</div>
+          <div id="gameFirst"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -745,6 +840,144 @@
     area.innerHTML = '<div class="chart">' + bars + '</div><div class="chart-x">' + labels + "</div>";
   }
 
+
+  // ---------- On the Clock ----------
+  var gameDays = 7, gameData = null;
+  var KILLERS = {
+    worker: "Clipboard stooge", runner: "Runner", guard: "HR guard", exec: "Executive",
+    boss: "Boss (contact)", boss_slam: "Boss slam", middle_manager: "Middle manager",
+    none: "Nothing (quit or other)", other: "Other", unknown: "Unknown"
+  };
+  var SOURCES = { timer: "Timer pop-up", site: "Rest of the site", outside: "Other websites", direct: "Direct / app", unknown: "Unknown" };
+
+  // This browser's game ID (the same one On the Clock uses), so /admin can mark it as yours.
+  function myGameId() {
+    var key = "pp_game_player", id = null;
+    try { id = localStorage.getItem(key); } catch (e) {}
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || "")) {
+      id = (window.crypto && typeof crypto.randomUUID === "function") ? crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === "x" ? r : (r & 3 | 8)).toString(16); });
+      try { localStorage.setItem(key, id); } catch (e) { return null; }
+    }
+    return id;
+  }
+  function pct(n, d) { return d ? Math.round((n / d) * 100) + "%" : "–"; }
+  function clock(sec) {
+    if (sec == null) return "–";
+    sec = Math.round(Number(sec));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
+  function setText(id, v) { el(id).textContent = v; }
+
+  function renderGame() {
+    var d = gameData, p = d.plays, x = d.difficulty, f = d.funnel;
+    setText("gameSince", d.tracking_since ? "Tracking since " + fmtDate(d.tracking_since) : "No game data yet");
+
+    setText("g-runs", fmtInt(p.runs_started));
+    setText("g-runs-hint", fmtInt(p.runs_today) + " today. " + fmtInt(p.runs_finished) + " finished. " + pct(p.signed_in_runs, p.runs_started) + " by signed-in players.");
+    setText("g-players", fmtInt(p.players));
+    setText("g-players-hint", fmtInt(p.new_players) + " played for the first time in this range.");
+    setText("g-returning", fmtInt(p.returning_players));
+    setText("g-rpp", p.runs_per_player == null ? "–" : String(p.runs_per_player));
+    setText("g-bounce", fmtInt(p.visitors_no_run));
+    setText("g-bounce-hint", "Opened the game page but never started a run. " + pct(p.visitors_no_run, p.visitors) + " of " + fmtInt(p.visitors) + " visitors.");
+    setText("g-unfinished", fmtInt(p.runs_unfinished));
+
+    var days = p.by_day || [], max = 1, bars = "", labels = "", sub = "";
+    days.forEach(function (r) { max = Math.max(max, r.runs); });
+    var showEvery = days.length > 31 ? 7 : days.length > 14 ? 2 : 1;
+    days.forEach(function (r, i) {
+      bars += '<div class="bar-col" title="' + esc(r.day + ": " + r.runs + " runs, " + r.players + " players, " + r.new_players + " new") + '"><span class="bar-count">' + (r.runs || "") + "</span>"
+        + (r.runs ? '<div class="bar runs" style="height:' + Math.round((r.runs / max) * 100) + '%"></div>' : "") + "</div>";
+      var lbl = (i % showEvery === 0) ? new Date(r.day + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+      labels += "<span>" + esc(lbl) + "</span>";
+      sub += "<span>" + (r.players || "") + "</span>";
+    });
+    el("gameDayChart").innerHTML = p.runs_started
+      ? '<div class="chart">' + bars + '</div><div class="chart-x">' + labels + '</div><div class="chart-row-label">Players</div><div class="chart-x alive">' + sub + "</div>"
+      : '<div class="chart-empty">No runs in this range yet.</div>';
+    var src = p.sources || {}, keys = Object.keys(src).sort(function (a, b) { return src[b] - src[a]; });
+    el("gameSources").innerHTML = keys.length
+      ? keys.map(function (k) { return '<span class="pill">' + esc(SOURCES[k] || k) + ": " + fmtInt(src[k]) + "</span>"; }).join("")
+      : '<span class="none-note">No visits yet.</span>';
+
+    var n = x.survival_runs;
+    setText("g-median", clock(x.median_seconds));
+    setText("g-median-hint", "Half of runs end before this. 1 in 4 last past " + clock(x.p75_seconds) + ", 1 in 10 past " + clock(x.p90_seconds) + ". " + fmtInt(n) + " runs.");
+    setText("g-3m", pct(x.past_3m, n));
+    setText("g-3m-hint", fmtInt(x.past_3m) + " of " + fmtInt(n) + " runs reached the first boss at 3:00.");
+    setText("g-boss", pct(x.beat_first_boss, n));
+    setText("g-6m", pct(x.past_6m, n));
+    setText("g-6m-hint", fmtInt(x.past_6m) + " runs. Past 10:00: " + fmtInt(x.past_10m) + ".");
+    setText("g-best", clock(x.best_seconds));
+    setText("g-best-hint", "Longest run in this range. Average knockouts per run: " + (x.avg_kills == null ? "–" : fmtInt(x.avg_kills)) + ".");
+
+    var curve = x.curve || [], last = 0;
+    curve.forEach(function (c, i) { if (c.ended || c.alive) last = i; });
+    curve = curve.slice(0, Math.max(last + 1, 6));
+    var cmax = 1, spike = -1, spikeN = 0, cb = "", cl = "", ca = "";
+    curve.forEach(function (c, i) { cmax = Math.max(cmax, c.ended); if (c.ended > spikeN) { spikeN = c.ended; spike = i; } });
+    curve.forEach(function (c, i) {
+      var label = c.minute >= 20 ? "20m+" : c.minute + "m";
+      cb += '<div class="bar-col" title="' + esc(c.ended + " runs ended during minute " + (c.minute + 1) + " (" + c.minute + ":00 to " + (c.minute + 1) + ":00)") + '"><span class="bar-count">' + (c.ended || "") + "</span>"
+        + (c.ended ? '<div class="bar ends' + (i === spike ? " spike" : "") + '" style="height:' + Math.round((c.ended / cmax) * 100) + '%"></div>' : "") + "</div>";
+      cl += "<span>" + label + "</span>";
+      ca += "<span>" + (n ? pct(c.alive, n) : "") + "</span>";
+    });
+    el("gameCurve").innerHTML = n
+      ? '<div class="chart">' + cb + '</div><div class="chart-x">' + cl + '</div><div class="chart-row-label">Still going</div><div class="chart-x alive">' + ca + "</div>"
+      : '<div class="chart-empty">No finished survival runs in this range yet.</div>';
+
+    var ks = x.killed_by || [], lost = ks.reduce(function (a, k) { return a + k.runs; }, 0);
+    el("gameKillers").innerHTML = '<thead><tr><th>Knocked out by</th><th>Runs</th><th>Share</th><th>Typical</th></tr></thead><tbody>'
+      + (ks.length ? ks.map(function (k) {
+          return "<tr><td>" + esc(KILLERS[k.name] || k.name) + '</td><td class="num-cell">' + fmtInt(k.runs) + '</td><td class="num-cell">' + pct(k.runs, lost) + '</td><td class="num-cell">' + clock(k.median_seconds) + "</td></tr>";
+        }).join("") : '<tr><td colspan="4" class="dim">No knockouts in this range yet.</td></tr>') + "</tbody>";
+
+    var steps = [
+      ["Saw the timer pop-up", f.invite_shown],
+      ["Tapped Play", f.invite_play],
+      ["Game opened from the pop-up", f.opened_from_timer],
+      ["Started a run", f.started_after_invite]
+    ], top = Math.max(1, f.invite_shown);
+    el("gameFunnel").innerHTML = steps.map(function (s, i) {
+      var prev = i ? steps[i - 1][1] : null;
+      return '<div class="funnel-row"><div class="funnel-top"><span>' + esc(s[0]) + '</span><span><b>' + fmtInt(s[1]) + "</b>"
+        + (i ? ' <span class="dim">' + pct(s[1], prev) + " of previous</span>" : "") + '</span></div><div class="funnel-track"><div class="funnel-fill" style="width:'
+        + Math.min(100, Math.round((s[1] / top) * 100)) + '%"></div></div></div>';
+    }).join("");
+    setText("gameFunnelNote", "Tapped Later: " + fmtInt(f.invite_later) + ". Closed it: " + fmtInt(f.invite_dismiss) + ".");
+
+    var seen = f.howto_first_finished + f.howto_first_skipped;
+    el("gameFirst").innerHTML =
+      '<div class="funnel-row"><div class="funnel-top"><span>Swiped through every card</span><span><b>' + fmtInt(f.howto_first_finished) + '</b> <span class="dim">' + pct(f.howto_first_finished, seen) + '</span></span></div><div class="funnel-track"><div class="funnel-fill" style="width:' + (seen ? Math.round((f.howto_first_finished / seen) * 100) : 0) + '%"></div></div></div>'
+      + '<div class="funnel-row"><div class="funnel-top"><span>Skipped' + (f.howto_skip_step ? " (usually on card " + Math.round(f.howto_skip_step) + ")" : "") + '</span><span><b>' + fmtInt(f.howto_first_skipped) + '</b> <span class="dim">' + pct(f.howto_first_skipped, seen) + '</span></span></div><div class="funnel-track"><div class="funnel-fill" style="width:' + (seen ? Math.round((f.howto_first_skipped / seen) * 100) : 0) + '%;background:var(--brown)"></div></div></div>'
+      + '<div class="g-note">New players who finished their first run: <b>' + fmtInt(f.first_run_finished) + "</b> of " + fmtInt(p.new_players) + " (" + pct(f.first_run_finished, p.new_players) + ").</div>";
+  }
+
+  function loadGame() {
+    el("gameError").classList.add("hidden");
+    el("gameBody").style.opacity = ".55";
+    client.rpc("admin_game_stats", { p_days: gameDays, p_include_me: el("gameIncludeMe").checked, p_my_device: myGameId() }).then(function (res) {
+      el("gameBody").style.opacity = "";
+      if (res.error) { el("gameError").textContent = "Couldn't load game stats: " + (res.error.message || "unknown error"); el("gameError").classList.remove("hidden"); return; }
+      gameData = res.data;
+      renderGame();
+    }).catch(function (err) {
+      el("gameBody").style.opacity = "";
+      el("gameError").textContent = "Couldn't load game stats: " + ((err && err.message) || "network error");
+      el("gameError").classList.remove("hidden");
+    });
+  }
+  document.querySelectorAll("#gameRange .gchip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#gameRange .gchip").forEach(function (c) { c.classList.toggle("active", c === b); });
+      gameDays = Number(b.dataset.days);
+      loadGame();
+    });
+  });
+  el("gameIncludeMe").addEventListener("change", loadGame);
+
   function renderAll() { renderStats(); renderFeed(); renderTable(); renderChart(); }
 
   function load() {
@@ -764,6 +997,7 @@
       });
       renderAll();
       show("dash");
+      loadGame();
     }).catch(function (err) {
       el("errorMsg").textContent = (err && err.message) || "Network error.";
       show("stateError");

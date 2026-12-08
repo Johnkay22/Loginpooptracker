@@ -72,7 +72,7 @@ assert.ok(home.includes('Poop Profit: <span>On the Clock</span>'));
 assert.ok(siteApp.includes('<section id="panel-games"')&&siteApp.includes('href="on-the-clock"')&&siteApp.includes('games-fan'),'app Games tab links to the game');
 assert.ok(siteApp.includes('aria-label="Play On the Clock while you poop"')&&siteApp.includes('aria-label="Play On the Clock"'));
 assert.ok(siteApp.includes('alt="Play while you poop? Your timer keeps running while you play. Play On the Clock."'));
-assert.ok(siteApp.includes('window.location.href = "on-the-clock";'));
+assert.ok(siteApp.includes('window.location.href = "on-the-clock?from=timer";'));
 assert.ok(siteApp.includes('Pulling overtime <em>doodie</em>! +3 Turd Tokens!'));
 assert.ok(!/—/.test(home.slice(home.indexOf('id="game"'),home.indexOf('id="faq"'))));
 
