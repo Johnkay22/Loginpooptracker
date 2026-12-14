@@ -6085,6 +6085,11 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       function updateBathroomGdpLine() {
         var el = document.getElementById("bathroomGdpLine");
         if (!el) return;
+        if (!isSignedInMode()) {
+          el.textContent = "";
+          el.hidden = true;
+          return;
+        }
         var geo = currentGeo();
         if (geo && geo.city) {
           el.textContent = "Your session automatically funds " + geo.city + "'s Bathroom GDP.";
@@ -6669,8 +6674,8 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       }
 
       // Reads the TP input the user filled in at the end of the session. Signed-in
-      // rows already exist (inserted at stop) so TP is pushed as an update; guests
-      // have no row yet, so their row is inserted here.
+      // rows already exist (inserted at stop) so TP is pushed as an update; guest
+      // sessions stay in localStorage until the visitor creates an account.
       function finalizePendingSession() {
         if (!pendingTpContext) return;
         var ctx = pendingTpContext;
@@ -6705,12 +6710,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           // Signed-in row already exists (inserted at stop); push TP as an update.
           if (isSignedInMode() && tpSquares !== null && updatedSession) {
             pushSessionUpdate(updatedSession, { tp_squares: tpSquares, tp_savings: tpSavings });
-          }
-          // Guest rows are inserted anonymously now that TP is known. client_id
-          // ties the anon row to the local session so post-signup sync can claim
-          // it without double-importing (fire and forget).
-          if (ctx.guest && !isSignedInMode() && updatedSession) {
-            insertGuestSessionRow(updatedSession);
           }
           return;
         }
@@ -6765,46 +6764,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         } catch (error) {
           console.warn("poop_sessions insert threw:", error && error.message ? error.message : error);
           return Promise.resolve();
-        }
-      }
-
-      function insertGuestSessionRow(session) {
-        try {
-          var client = authContext.supabase;
-          if (!client || typeof client.from !== "function") {
-            console.warn("poop_sessions guest insert skipped: Supabase client unavailable.");
-            return;
-          }
-
-          var hasTp = session.tp_squares !== null && session.tp_squares !== undefined;
-          var geo = currentGeo();
-          var row = {
-            user_id: null,
-            anon_id: getWalletAnonId(),
-            client_id: session.id || null,
-            earnings: roundCurrency(Number(session.earnings) || 0),
-            duration_seconds: Math.max(0, Math.floor(Number(session.durationSeconds) || 0)),
-            hourly_wage_snapshot: roundCurrency(Number(session.hourlyWageSnapshot) || 0),
-            ended_at: new Date(Number(session.endedAtMs) || Date.now()).toISOString(),
-            tp_squares: hasTp ? Math.max(0, Math.floor(Number(session.tp_squares) || 0)) : null,
-            tp_savings: hasTp ? (Number(session.tp_savings) || 0) : null,
-            city: geo.city,
-            region: geo.region,
-            country: geo.country
-          };
-
-          // Anonymous role has no SELECT policy; never chain .select()/.single() here.
-          Promise.resolve(client.from("poop_sessions").insert(row))
-            .then(function (result) {
-              if (result && result.error) {
-                console.warn("poop_sessions guest insert failed:", result.error.message || result.error);
-              }
-            })
-            .catch(function (error) {
-              console.warn("poop_sessions guest insert error:", error && error.message ? error.message : error);
-            });
-        } catch (error) {
-          console.warn("poop_sessions guest insert threw:", error && error.message ? error.message : error);
         }
       }
 
@@ -7150,8 +7109,8 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             guestResultSaveButton.addEventListener("click", function () {
               trackCoreEvent("core_guest_save_cta_click", { trigger: "session_result" });
               // Finalize before navigating so TP squares land on the local
-              // session and the anonymous row insert is kicked off. The local
-              // save is synchronous; the session itself is already persisted.
+              // session in localStorage. The local save is synchronous; the
+              // session will be synced once the visitor signs in.
               finalizePendingSession();
             });
           }
@@ -8211,7 +8170,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             earnings_bucket: bucketize(earnings, "earnings")
           });
           // TP squares are captured at the end of the session inside the result
-          // modal, so defer the anonymous poop_sessions insert until it closes.
+          // modal, so defer saving TP to the local guest session until it closes.
           pendingTpContext = { earnings: earnings, durationSeconds: durationSeconds, sessionId: guestSession.id, guest: true };
           openGuestResult(guestSession);
           return;
