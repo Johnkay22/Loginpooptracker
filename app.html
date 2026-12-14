@@ -3468,12 +3468,6 @@
     background:radial-gradient(closest-side,rgba(59,157,255,.55),rgba(59,157,255,0));filter:blur(1px)}
   .hero-arrow{position:absolute;right:18px;top:18px;width:120px;height:90px;opacity:.5;pointer-events:none}
 
-  .stand-top{display:flex;align-items:baseline;justify-content:space-between}
-  .stand-top .t{font-size:14px;font-weight:600}.stand-top .t b{color:var(--blue);font-weight:800}
-  .stand-top .pct{font-size:12.5px;font-weight:700;color:var(--muted)}.stand-top .pct b{color:var(--text)}
-  .stand-bar{height:8px;border-radius:8px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin-top:14px}
-  .stand-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#2f7fe0,#5db4ff);box-shadow:0 0 12px rgba(59,157,255,.6);transition:width 1.2s var(--ease)}
-
   .metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px}
   .metric{display:flex;align-items:center;gap:12px;border-radius:var(--r-md);padding:13px;
     background:linear-gradient(180deg,rgba(16,26,44,.6),rgba(10,17,32,.6));border:1px solid var(--line)}
@@ -4147,15 +4141,12 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       padding: 8px 34px;
     }
 
-    /* Calculator tab -> two columns: wage + log stacked left, timer hero right.
-       Rows are max-content/max-content/auto: the wage and log rows stay at
-       their natural height (no gap between them), and the trailing auto row
-       absorbs the tall timer's overflow so the grid — and therefore the page —
-       actually grows to the timer's height and stays scrollable. */
+    /* Wage, goal and log stack on the left. The trailing auto row
+       lets the grid grow to the full height of the timer on the right. */
     #panel-calculator .panel-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      grid-template-rows: max-content max-content auto;
+      grid-template-rows: max-content max-content max-content auto;
       gap: 22px;
       align-content: start;
     }
@@ -4166,9 +4157,15 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       margin: 0;
     }
 
+    #panel-calculator .panel-grid > .dream-timer {
+      grid-column: 1;
+      grid-row: 2;
+      margin: 0;
+    }
+
     #panel-calculator .panel-grid > .log-card {
       grid-column: 1 !important;
-      grid-row: 2;
+      grid-row: 3;
       margin: 0;
     }
 
@@ -4325,6 +4322,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
 }
 @media (prefers-reduced-motion:reduce){.games-fan img{transition:none}}
 </style>
+  <link rel="stylesheet" href="poop-dreams.css">
 </head>
 <body>
   <main class="page">
@@ -4419,6 +4417,8 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             </div>
           </article>
 
+          <aside id="dreamTimer" class="dream-timer" aria-label="Poop Dreams" hidden></aside>
+
           <article class="card timer-card timer-hero">
             <div class="ring-wrap">
               <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -4486,6 +4486,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             </div>
             <p class="guest-stats-note">Today's numbers come from the sessions on this device. They aren't saved yet.</p>
           </article>
+          <article id="dreamGuestStats" class="card dream-stats" hidden></article>
           <article class="card">
             <div class="eyebrow">Unlock with a free account</div>
             <ul class="guest-stats-teasers">
@@ -4540,10 +4541,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             </div>
           </article>
 
-          <article class="card" style="grid-column: span 12;">
-            <div class="stand-top"><div class="t">You out-earn <b id="statPercentile">0%</b> of users</div><div class="pct">Top <b id="statPercentileTop">100</b>%</div></div>
-            <div class="stand-bar"><i id="statPercentileFill"></i></div>
-          </article>
+          <article id="dreamStats" class="card dream-stats" hidden></article>
 
           <article class="card" style="grid-column: span 12;">
             <div class="eyebrow" style="margin-bottom:14px">Metrics</div>
@@ -4693,6 +4691,48 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       <img id="fabTimerIcon" class="fab-icon" src="vacant.png" width="128" height="128" decoding="async" alt="">
   </button>
 
+  <dialog id="dreamDialog" aria-labelledby="dreamTitle">
+    <form id="dreamForm" autocomplete="off">
+      <button type="button" class="dream-close" aria-label="Close Poop Dreams">×</button>
+      <header>
+        <div>
+          <div class="dream-kicker">Purchase goal</div>
+          <h2 id="dreamTitle">Poop Dreams</h2>
+          <p>What are you pooping for?</p>
+        </div>
+        <img src="herman_poster.jpg" width="84" height="105" alt="">
+      </header>
+      <details id="dreamHelp">
+        <summary>How does it work?</summary>
+        <p>Pick something you want. Every session you finish after setting your goal counts toward its price. Delete a session and its earnings come off the total. This tracks wages you earned, without moving any money.</p>
+      </details>
+      <label>What do you want to buy?
+        <input id="dreamName" type="text" maxlength="60" required placeholder="e.g. Noise-canceling headphones">
+      </label>
+      <div class="dream-fields">
+        <label>Price (<span id="dreamCurrency"></span>)
+          <input id="dreamPrice" type="text" inputmode="decimal" maxlength="16" required placeholder="149.99">
+        </label>
+        <label>Category
+          <select id="dreamCategory">
+            <option value="other">Other</option>
+            <option value="tech">Electronics</option>
+            <option value="gaming">Gaming</option>
+            <option value="home">Home</option>
+            <option value="clothing">Clothing</option>
+            <option value="food">Food &amp; drink</option>
+            <option value="travel">Travel</option>
+            <option value="hobbies">Hobbies</option>
+          </select>
+        </label>
+      </div>
+      <p id="dreamNote"></p>
+      <p id="dreamError" role="alert"></p>
+      <button class="button full" id="dreamSave" type="submit">Set Purchase Goal</button>
+      <button type="button" class="dream-remove" hidden>Remove goal</button>
+    </form>
+  </dialog>
+
   <div id="ratingModal" class="rating-modal" aria-hidden="true">
     <div class="rating-panel sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ratingTitle">
       <div class="sheet-grabber" aria-hidden="true"><span></span></div>
@@ -4701,6 +4741,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           <span class="rating-profit-label">Your Poop Profit</span>
           <span id="ratingProfitValue" class="rating-profit-amount">$0.00</span>
         </div>
+        <div id="dreamRating" class="dream-result" hidden></div>
         <h3 id="ratingTitle">Rate Your Poop</h3>
         <p>How would you rate that session?</p>
         <div id="poopRatingButtons" class="poop-rating" aria-label="Poop rating">
@@ -4952,6 +4993,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           <span id="guestResultDuration" class="guest-result-time">0:00</span>
         </div>
       </div>
+      <div id="dreamGuestResult" class="dream-result" hidden></div>
       <p id="guestResultTokens" class="guest-result-tokens">🪙 1 Turd Token waiting</p>
       <div class="tp-field">
         <label for="guestResultTpInput">TP squares used <span class="tp-optional">(optional)</span></label>
@@ -4997,6 +5039,8 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
     </div>
   </div>
 
+  <script src="js/poop-dreams-offers.js"></script>
+  <script src="js/poop-dreams.js"></script>
   <script>
     (function () {
       "use strict";
@@ -5193,9 +5237,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
       var statToday = document.getElementById("statToday");
       var statAnnualYield = document.getElementById("statAnnualYield");
       var statAnnualYieldInline = document.getElementById("statAnnualYieldInline");
-      var statPercentile = document.getElementById("statPercentile");
-      var statPercentileTop = document.getElementById("statPercentileTop");
-      var statPercentileFill = document.getElementById("statPercentileFill");
       var statTokens = document.getElementById("statTokens");
       var statStreak = document.getElementById("statStreak");
       var dockInd = document.getElementById("dockInd");
@@ -7030,6 +7071,9 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
             return !(session && savedIds[session.id]);
           });
           if (remaining.length === guestBucket.sessions.length) return;
+          if (dreams) dreams.importGuest(guestBucket.sessions.filter(function (s) {
+            return s && savedIds[s.id];
+          }));
           guestBucket.sessions = remaining;
           window.localStorage.setItem(GUEST_STATE_STORAGE_KEY, JSON.stringify(guestBucket));
         } catch (_error) {
@@ -7183,8 +7227,19 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
       }
 
+      var dreams;
       function startApp() {
         state = loadState();
+        if (window.PoopDreams) {
+          dreams = window.PoopDreams.mount({
+            key: isSignedInMode() ? getStorageKey() : GUEST_STATE_STORAGE_KEY,
+            guestKey: GUEST_STATE_STORAGE_KEY,
+            sessions: function () { return state.sessions; },
+            hourly: getEffectiveHourlyWage,
+            currency: PPC,
+            track: trackCoreEvent
+          });
+        }
         wageModeCollapsed = state.wageModeCollapsed === false ? false : true;
         if (profileWageDefaults) {
           if (profileWageDefaults.wageMode) state.wageMode = profileWageDefaults.wageMode;
@@ -8213,6 +8268,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           // TP squares are captured at the end of the session inside the result
           // modal, so defer the anonymous poop_sessions insert until it closes.
           pendingTpContext = { earnings: earnings, durationSeconds: durationSeconds, sessionId: guestSession.id, guest: true };
+          if (dreams) dreams.onStop(guestSession);
           openGuestResult(guestSession);
           return;
         }
@@ -8238,6 +8294,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         insertSessionRow(savedSession);
         openRatingModal();
         renderAll();
+        if (dreams) dreams.onStop(savedSession);
         setStatus(statusMessage, "Session saved. Rate your poop.", "ok");
         claimWallet()
           .then(function (walletResult) {
@@ -8354,6 +8411,7 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         }
         renderLog();
         renderGuestStatsPreview();
+        if (dreams) dreams.render();
       }
 
       function renderGuestStatsPreview() {
@@ -8387,7 +8445,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         if (statAvgTime) statAvgTime.textContent = formatDuration(0);
         if (statToday) statToday.textContent = "0";
         if (statTokens) statTokens.textContent = "0";
-        if (statPercentileFill) statPercentileFill.style.width = "0%";
       }
 
       function renderStats(options) {
@@ -8412,13 +8469,9 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
         var profitRate = totalTimeSeconds > 0 ? totalEarnings / (totalTimeSeconds / 3600) : 0;
 
         var allSessions = Array.isArray(state.sessions) ? state.sessions.slice() : sessions;
-        var allTimeEarnings = allSessions.reduce(function (sum, s) { return sum + s.earnings; }, 0);
         var projectedAnnual = computeProjectedAnnual(allSessions);
         var tokenBalance = Math.max(0, Math.floor(Number(walletSnapshot.new_balance) || 0));
         var streakDays = Math.max(0, Math.floor(Number(walletSnapshot.window_day_count) || 0));
-
-        // TODO: replace with live Supabase rank query
-        var pct = Math.min(99, Math.max(1, Math.round(100 * (1 - Math.exp(-allTimeEarnings / 250)))));
 
         if (animate) {
           statsCountUpGeneration += 1;
@@ -8433,15 +8486,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           countUpStatValue(statAvgTime, avgTime, formatStatDurationAnimated, countGen);
           countUpStatValue(statToday, todaySessions, null, countGen);
           countUpStatValue(statTokens, tokenBalance, null, countGen);
-          if (statPercentile) statPercentile.textContent = pct + "%";
-          if (statPercentileTop) statPercentileTop.textContent = String(100 - pct);
-          if (statPercentileFill) {
-            statPercentileFill.style.width = "0%";
-            window.requestAnimationFrame(function () {
-              if (countGen !== statsCountUpGeneration) return;
-              statPercentileFill.style.width = pct + "%";
-            });
-          }
         } else {
           if (state.activeTab === "stats") {
             statsCountUpGeneration += 1;
@@ -8455,9 +8499,6 @@ body.guest-mode #panel-stats .stats-panel-grid { display: none !important; }
           if (statAvgEarnings) statAvgEarnings.textContent = money(avgEarnings);
           if (statToday) statToday.textContent = String(todaySessions);
           if (statTokens) statTokens.textContent = String(tokenBalance);
-          if (statPercentile) statPercentile.textContent = pct + "%";
-          if (statPercentileTop) statPercentileTop.textContent = String(100 - pct);
-          if (statPercentileFill) statPercentileFill.style.width = pct + "%";
         }
 
         if (statStreak) statStreak.textContent = streakDays + " days";

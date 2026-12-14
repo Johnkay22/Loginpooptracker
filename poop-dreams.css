@@ -1,0 +1,160 @@
+.dream-timer, .dream-result, #dreamDialog {
+  background: radial-gradient(110% 180% at 0 0, #122b49, transparent 80%), #0a1425;
+  border: 1px solid var(--blue-line);
+  border-radius: 16px;
+  padding: 6px 14px;
+  color: var(--text);
+  text-align: left;
+}
+.dream-timer { margin: 0 0 14px; min-width: 0; }
+.dream-result { margin: 12px 0; padding: 12px; }
+.dream-row, .dream-summary, .dream-offer { display: flex; align-items: center; gap: 8px; }
+.dream-row { min-height: 40px; }
+.dream-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--blue-2);
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+.dream-info, .dream-action, .dream-close, .dream-remove {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 0;
+  min-height: 40px;
+  cursor: pointer;
+  color: var(--blue-2);
+  background: transparent;
+  border: none;
+  text-decoration: none;
+}
+.dream-action:hover, .dream-close:hover, .dream-info:hover { color: white; }
+.dream-info {
+  border: 1px solid var(--blue-line);
+  border-radius: 50%;
+  min-height: 20px;
+  width: 20px;
+  flex: none;
+  position: relative;
+}
+.dream-info::after { content: ""; position: absolute; inset: -10px -6px; }
+.dream-action { display: inline-flex; align-items: center; justify-content: center; }
+.dream-row .dream-action { margin-left: auto; flex: none; min-width: 36px; }
+.dream-row .dream-action + .dream-action { margin-left: 6px; }
+.dream-truncate { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dream-summary { justify-content: space-between; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.dream-summary b { color: var(--green); flex: none; }
+.dream-item { font-size: 21px; letter-spacing: -.025em; margin: 5px 0 10px; overflow-wrap: anywhere; }
+.dream-caption, .dream-detail, .dream-offer small, #dreamDialog p {
+  font-size: 13px;
+  font-weight: 500;
+  color: #a7bbd5;
+  line-height: 1.55;
+}
+.dream-timer .dream-caption { font-size: 12px; padding-bottom: 4px; }
+.dream-detail { margin-top: 8px; color: var(--text); }
+.dream-bar {
+  appearance: none;
+  display: block;
+  width: 100%;
+  background: #223954;
+  height: 8px;
+  margin: 9px 0 7px;
+  border: none;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.dream-timer .dream-bar { height: 5px; margin: 0 0 5px; }
+.dream-bar::-webkit-progress-bar { background: #223954; }
+.dream-bar::-webkit-progress-value { border-radius: 9px; background: linear-gradient(90deg,#328bff,#56ebbc); }
+.dream-bar::-moz-progress-bar { border-radius: 9px; background: linear-gradient(90deg,#328bff,#56ebbc); }
+.dream-offer { margin-top: 14px; border-top: 1px solid var(--line-2); padding-top: 12px; flex-wrap: wrap; }
+.dream-offer small { flex-basis: 100%; font-size: 12px; }
+.dream-offer .dream-action { background: var(--blue-soft); padding: 8px 12px; border-radius: 10px; user-select: text; overflow-wrap: anywhere; }
+body:has(#dreamDialog[open]) { overflow: hidden; }
+#dreamDialog {
+  position: fixed;
+  margin: auto;
+  width: min(430px, calc(100% - 24px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  padding: 22px;
+  border-radius: 24px;
+  box-shadow: 0 22px 80px #000a;
+}
+#dreamDialog::backdrop { background: #010712c9; backdrop-filter: blur(5px); }
+#dreamForm header { display: flex; align-items: center; gap: 6px; justify-content: space-between; padding-right: 22px; }
+#dreamForm header img { object-fit: cover; max-width: 30%; object-position: 50% 85%; transform: scale(1.25); mask-image: radial-gradient(ellipse, black 55%, transparent 73%); pointer-events: none; }
+#dreamTitle { font-size: clamp(24px, 7vw, 30px); letter-spacing: -.045em; margin: 3px 0; }
+#dreamForm header p { color: var(--text); font-size: 14px; }
+.dream-close { position: absolute; right: 6px; top: 4px; font-size: 24px; width: 40px; color: #bacbe0; }
+#dreamHelp { margin: 4px 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line-2); }
+#dreamHelp summary { cursor: pointer; font-size: 13px; color: var(--blue-2); padding: 6px 0; font-weight: 700; }
+#dreamForm label { font-size: 13px; font-weight: 700; display: block; min-width: 0; }
+#dreamForm input, #dreamForm select {
+  width: 100%;
+  display: block;
+  margin: 7px 0 0;
+  background: var(--field);
+  color: var(--text);
+  border-radius: 11px;
+  border: 1px solid var(--line-2);
+  font: inherit;
+  font-size: 16px;
+  padding: 0 11px;
+  height: 48px;
+}
+#dreamForm input::placeholder { font-size: 14px; font-weight: 500; color: var(--muted); }
+#dreamForm :focus-visible { outline: 2px solid var(--blue-2); outline-offset: 2px; }
+.dream-fields { display: grid; grid-template-columns: 1fr 1.12fr; gap: 12px; margin: 16px 0; }
+#dreamDialog #dreamError, .dream-remove { color: #ffa6a6; }
+#dreamError:not(:empty) { margin-top: 6px; }
+#dreamSave { margin-top: 16px; }
+.dream-remove { width: 100%; margin-top: 6px; }
+@media (max-width: 380px) {
+  .dream-timer { padding-inline: 10px; }
+  .dream-kicker { font-size: 10px; letter-spacing: .04em; }
+  .dream-row { gap: 6px; }
+  .dream-row .dream-action { font-size: 12px; }
+  #dreamDialog { padding: 16px; }
+  #dreamForm select { font-size: 14px; }
+}
+.dream-estimates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  margin: 14px 0 8px;
+  border-top: 1px solid var(--line-2);
+}
+.dream-estimates > div { flex: 1 0 auto; }
+.dream-estimates small, .dream-basis { font-size: 12px; color: #a7bbd5; line-height: 1.5; }
+.dream-estimates strong { display: block; font-size: 17px; color: var(--blue-2); margin-top: 3px; }
+.dream-estimates > div:first-child strong { color: var(--text); }
+
+/* Keep Start and Stop above the dock on typical phones with a goal set. */
+@media (max-width: 979px) {
+  .dream-timer:not([hidden]) + .timer-card .ring-wrap {
+    width: clamp(148px, calc(100svh - 650px), 280px) !important;
+    margin-bottom: -22px;
+  }
+  .dream-timer:not([hidden]) + .timer-card .timer-panel-bridge {
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .timer-panel-bridge #liveEarnings:empty { display: none; }
+  .timer-panel-bridge #liveEarnings { margin: 0; font-size: 18px; }
+  .timer-panel-bridge #timerButton { margin: 6px 0 5px; }
+  .timer-panel-bridge > :not(#timerDisplay, #liveEarnings, #timerButton) { order: 1; }
+  .timer-panel-bridge #timerDisplay { font-size: clamp(34px, 11vw, 48px); }
+}
+@media (max-width: 979px) and (max-height: 700px) {
+  .dream-timer:not([hidden]) + .timer-card .ring-wrap { width: 104px !important; margin-bottom: -12px; }
+  .dream-timer:not([hidden]) + .timer-card .timer-panel-bridge { padding-block: 8px; }
+}
