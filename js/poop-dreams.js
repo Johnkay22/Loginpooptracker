@@ -28,12 +28,18 @@
     return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   }
 
-  function eligibleOffer(list, category, currency) {
+  function eligibleOffer(list, category, currency, item = "") {
     if (!Array.isArray(list)) return;
     return list.find(o => {
       if (!o || o.enabled !== true || o.category !== category || o.currency !== currency ||
           !/^[a-z0-9_-]{1,40}$/.test(o.id || "") || typeof o.merchant !== "string" ||
           !o.merchant.trim() || (o.expiresAt != null && !(Date.parse(o.expiresAt) > Date.now()))) return false;
+      if (o.percentOff !== undefined && !(Number.isFinite(o.percentOff) && o.percentOff > 0 && o.percentOff <= 100)) return false;
+      if (o.itemNames !== undefined) {
+        const match = name => typeof name === "string" && name.trim() &&
+          name.trim().toLowerCase() === item.trim().toLowerCase();
+        if (!Array.isArray(o.itemNames) || !o.itemNames.some(match)) return false;
+      }
       if (o.code != null && (typeof o.code !== "string" || o.code === "REPLACE_ME")) return false;
       if (!o.url) return !!o.code?.trim();
       if (typeof o.url !== "string" || o.url.includes("REPLACE_ME")) return false;
@@ -171,11 +177,18 @@
     });
 
     function addOffer(box) {
-      const current = () => eligibleOffer(window.PPDreamOffers, goal.category, currency.get());
+      const current = () => eligibleOffer(window.PPDreamOffers, goal.category, currency.get(), goal.name);
       const offer = current();
       if (!offer) return;
       const row = element("div", "dream-offer");
-      row.append(element("small", "", "Poop Profit may earn a commission if you use this link or code."));
+      if (offer.percentOff) {
+        const item = offer.itemNames || offer.entireCategory === true ? goal.name : "eligible items";
+        row.append(
+          element("div", "dream-gift", "Here’s a little something from us for reaching your goal!"),
+          element("strong", "dream-discount", offer.percentOff + "% off " + item),
+          element("div", "dream-merchant", "At " + offer.merchant)
+        );
+      }
       if (offer.url) {
         const a = element("a", "dream-action", "Shop " + offer.merchant + " ↗");
         a.href = offer.url;
@@ -186,7 +199,7 @@
           log("offer_click", offer);
         });
         row.append(a);
-      } else row.append(element("strong", "", offer.merchant));
+      } else if (!offer.percentOff) row.append(element("strong", "", offer.merchant));
       if (offer.code) {
         const copy = button("dream-action", "Copy code " + offer.code, async () => {
           if (offer !== current()) { render(); return; }
@@ -200,6 +213,8 @@
         });
         row.append(copy);
       }
+      const method = offer.url && offer.code ? "link or code" : offer.url ? "link" : "code";
+      row.append(element("small", "", "Poop Profit may earn a commission if you use this " + method + "."));
       box.append(row);
     }
 
@@ -270,12 +285,12 @@
           stats.append(element("div", "dream-basis", "Estimates use your " + basis.filter(Boolean).join(" and ") + "."));
         }
       }
-      addOffer(stats);
+      if (done) addOffer(stats);
       if (done && completedSession === sessions()[0]?.id) addOffer(result);
     }
 
     // Show a checkout prompt once on the result that crossed the target.
-    // Stats remains the permanent place to find an eligible offer.
+    // Keep the reward in Stats while the goal stays complete.
     function onStop(session) {
       if (!goal || session.endedAtMs < goal.start) return;
       const p = progress(goal, sessions(), hourly());

@@ -71,6 +71,10 @@
 .dream-bar::-webkit-progress-value { border-radius: 9px; background: linear-gradient(90deg,#328bff,#56ebbc); }
 .dream-bar::-moz-progress-bar { border-radius: 9px; background: linear-gradient(90deg,#328bff,#56ebbc); }
 .dream-offer { margin-top: 14px; border-top: 1px solid var(--line-2); padding-top: 12px; flex-wrap: wrap; }
+.dream-gift, .dream-discount, .dream-merchant { flex: 0 0 100%; min-width: 0; overflow-wrap: anywhere; }
+.dream-gift { font-size: 14px; font-weight: 700; line-height: 1.45; }
+.dream-discount { color: var(--green); font-size: 21px; line-height: 1.2; letter-spacing: -.025em; }
+.dream-merchant { font-size: 13px; color: #b7cae3; margin-top: -4px; }
 .dream-offer small { flex-basis: 100%; font-size: 12px; }
 .dream-offer .dream-action { background: var(--blue-soft); padding: 8px 12px; border-radius: 10px; user-select: text; overflow-wrap: anywhere; }
 body:has(#dreamDialog[open]) { overflow: hidden; }

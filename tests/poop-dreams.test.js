@@ -60,3 +60,19 @@ test("first approved match supports exact links, codes, or both", () => {
   for (const entry of [offer, {...offer,code:""}, {...offer,url:""}])
     assert.equal(find([null, {...offer,enabled:false},entry,offer]),entry);
 });
+
+test("item rewards require a matching product, even in the right category", () => {
+  const specific = {...offer, percentOff:15, itemNames:["Studio Headphones"]};
+  const match = item => eligibleOffer([specific,offer], "tech","USD",item);
+  assert.equal(match(" studio HEADPHONES "),specific);
+  assert.equal(match("Studio Headphones Pro"),offer);
+  assert.equal(match("Phone"),offer);
+  assert.equal(find([{...specific, itemNames:[]}]),undefined);
+});
+
+test("only valid shopper discount percentages can be displayed", () => {
+  for (const value of [0,-1,101,Infinity,NaN,"10",null])
+    assert.equal(find([{...offer,percentOff:value}]),undefined);
+  for (const value of [7.5,10,100])
+    assert.equal(find([{...offer,percentOff:value}]).percentOff,value);
+});
