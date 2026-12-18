@@ -1,0 +1,16 @@
+{
+  "name": "poopprofit-overtime",
+  "version": "34.0.0",
+  "private": true,
+  "description": "Poop Profit: On the Clock, the survival game at poopprofit.com/on-the-clock. Source of truth for that page.",
+  "scripts": {
+    "build": "node tools/build-single-file.mjs dist ../../on-the-clock.html --plain",
+    "test": "node tools/run-tests.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
