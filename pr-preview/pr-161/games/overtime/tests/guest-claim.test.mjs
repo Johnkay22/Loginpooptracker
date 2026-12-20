@@ -48,15 +48,17 @@ for(const answer of [{held:false,reason:'not_top_10',rank:14},{held:false,reason
  assert.equal(await b.startRun(),null,'offline at the start: no id, the game plays as before');
  assert.deepEqual(await b.submitRun({seconds:60,kills:10,level:3,bosses:0}),{posted:false,reason:'signed_out'});}
 
-// 3. One held time per device: a better one already waiting is kept, a better new one replaces it.
+// 3. Several held times: all are kept, the best still good is the one to post, and the link carries the new run.
 {const storage=memory();let id=RUN2,secs=300;
  const fetcher=server({overtime_guest_start_run:()=>id,overtime_guest_finish_run:()=>({held:true,rank:5,seconds:secs})});
  const b=createBoard({storage,fetcher,now});
  storage.setItem(CLAIM_KEY,JSON.stringify({id:RUN,seconds:432.2,rank:4,until:clock+60000}));
- await b.startRun();let r=await b.submitRun({seconds:300,kills:10,level:3,bosses:1});
- assert.equal(r.claim,RUN,'the better time waiting is the one to post');assert.equal(b.pendingClaim().id,RUN);
- secs=500;await b.startRun();r=await b.submitRun({seconds:500,kills:10,level:3,bosses:2});
- assert.equal(r.claim,RUN2);assert.equal(b.pendingClaim().id,RUN2);assert.equal(b.pendingClaim().seconds,500);}
+ await b.startRun();const r=await b.submitRun({seconds:300,kills:10,level:3,bosses:1});
+ assert.equal(r.claim,RUN2,'the link carries the run that just ended (held a full 30 minutes)');
+ assert.equal(b.pendingClaim().id,RUN,'the better time waiting comes first');
+ assert.deepEqual(JSON.parse(storage.getItem(CLAIM_KEY)).map(c=>c.id),[RUN,RUN2],'both kept');
+ // Codex review on PR 161: the better one runs out first; the newer one is still there.
+ clock+=60001;assert.equal(b.pendingClaim().id,RUN2);assert.deepEqual(JSON.parse(storage.getItem(CLAIM_KEY)).map(c=>c.id),[RUN2]);clock=1_000_000;}
 
 // 4. Signed in afterwards: the held time is posted once, through the signed-in library.
 {const storage=memory(SESSION),calls=[];
@@ -66,6 +68,17 @@ for(const answer of [{held:false,reason:'not_top_10',rank:14},{held:false,reason
  assert.deepEqual(await b.claimPending(),{posted:true,rank:3,best:432.2,seconds:432.2});
  assert.deepEqual(calls,[['overtime_claim_guest_run',{p_run:RUN}]]);
  assert.equal(b.pendingClaim(),null,'claimed once, then forgotten');assert.equal(await b.claimPending(),null);}
+// The best one has expired on the server: the next best is posted instead.
+{const storage=memory(SESSION),calls=[];
+ storage.setItem(CLAIM_KEY,JSON.stringify([{id:RUN,seconds:432.2,until:clock+5000},{id:RUN2,seconds:300,until:clock+CLAIM_MS}]));
+ const fake={rpc:async(name,args)=>{calls.push(args.p_run);return {data:args.p_run===RUN?{posted:false,reason:'expired'}:{posted:true,rank:5,best:300,seconds:300},error:null};}};
+ const b=createBoard({storage,now,client:async()=>fake});
+ assert.deepEqual(await b.claimPending(),{posted:true,rank:5,best:300,seconds:300});
+ assert.deepEqual(calls,[RUN,RUN2]);assert.equal(b.pendingClaim(),null);}
+// Every held time expired: the answer says so (the game shows the expired message) and nothing is left.
+{const storage=memory(SESSION);storage.setItem(CLAIM_KEY,JSON.stringify([{id:RUN,seconds:432.2,until:clock+5000}]));
+ const b=createBoard({storage,now,client:async()=>({rpc:async()=>({data:{posted:false,reason:'expired'},error:null})})});
+ assert.deepEqual(await b.claimPending(),{posted:false,reason:'expired'});assert.equal(b.pendingClaim(),null);}
 // Can't reach the board: the time stays held for the next visit.
 {const storage=memory(SESSION);storage.setItem(CLAIM_KEY,JSON.stringify({id:RUN,seconds:432.2,until:clock+60000}));
  const b=createBoard({storage,now,client:async()=>({rpc:async()=>({data:null,error:new Error('down')})})});

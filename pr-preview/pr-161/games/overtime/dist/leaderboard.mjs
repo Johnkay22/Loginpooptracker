@@ -37,21 +37,33 @@ export function createBoard({build=0,client=defaultClient,storage=globalThis.loc
  // Logged-out calls are plain web requests with the public key, the same way guests read the board.
  const guestRpc=async(name,args)=>{const res=await fetcher(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(args)});
   if(!res.ok)throw new Error('board unavailable');return await res.json();};
- // Build 36: the held time waiting to be claimed, kept on this device for 30 minutes.
- const holdClaim=({id,seconds=null,rank=null})=>{if(!RUN_ID.test(String(id)))return;try{storage.setItem(CLAIM_KEY,JSON.stringify({id:String(id),seconds,rank,until:now()+CLAIM_MS}));}catch{}};
- const dropClaim=()=>{try{storage.removeItem(CLAIM_KEY);}catch{}};
- const pendingClaim=()=>{try{const raw=storage.getItem(CLAIM_KEY);if(!raw)return null;const p=JSON.parse(raw);
-  if(p&&RUN_ID.test(String(p.id))&&Number(p.until)>now())return p;dropClaim();return null;}catch{dropClaim();return null;}};
+ // Build 36: held times waiting to be claimed on this device, each kept 30 minutes from its own run. Every one is
+ // kept (best first when claiming), so a better time that runs out first never costs the player a newer one.
+ const readClaims=()=>{try{const raw=storage.getItem(CLAIM_KEY);if(!raw)return [];const v=JSON.parse(raw);
+  return (Array.isArray(v)?v:v&&v.id?[v]:[]).filter(c=>c&&RUN_ID.test(String(c.id))&&Number(c.until)>now());}catch{return [];}};
+ const byBest=(a,b)=>(Number(b.seconds)||0)-(Number(a.seconds)||0);
+ const writeClaims=list=>{try{if(list.length)storage.setItem(CLAIM_KEY,JSON.stringify(list.sort(byBest).slice(0,5)));else storage.removeItem(CLAIM_KEY);}catch{}};
+ const holdClaim=({id,seconds=null,rank=null})=>{if(!RUN_ID.test(String(id)))return;
+  writeClaims([...readClaims().filter(c=>c.id!==String(id)),{id:String(id),seconds,rank,until:now()+CLAIM_MS}]);};
+ const dropClaim=id=>writeClaims(readClaims().filter(c=>c.id!==id));
+ // The best held time still in its 30 minutes (expired ones are cleared on the way).
+ const pendingClaim=()=>{const list=readClaims();writeClaims(list);return list.sort(byBest)[0]||null;};
  return {
   signedIn,
   pendingClaim,
   // The sign-in page sends players back with ?claim=<id> (it may open in another browser than the run was played in,
   // so the id travels with the link). The server decides whether it is still good.
-  rememberClaim(id){const p=pendingClaim();if(p&&p.id===String(id))return;holdClaim({id});},
-  // After signing in: post the held time. Resolves to the server's answer {posted, reason, rank, best, seconds},
-  // {posted:false, reason:'offline'} when it cannot be reached (the time stays held), or null with nothing to claim.
-  async claimPending(){const p=pendingClaim();if(!p||!signedIn())return null;
-   try{const c=await client();const {data,error}=await c.rpc('overtime_claim_guest_run',{p_run:p.id});if(error)throw error;dropClaim();return data||{posted:false,reason:'unknown_run'};}
+  rememberClaim(id){if(readClaims().some(c=>c.id===String(id)))return;holdClaim({id});},
+  // After signing in: post the best held time. If the server says that one has expired (or can't be claimed), the
+  // next best is tried. Resolves to the server's answer {posted, reason, rank, best, seconds}, {posted:false,
+  // reason:'offline'} when it cannot be reached (the times stay held), or null with nothing to claim.
+  async claimPending(){if(!signedIn()||!pendingClaim())return null;let last=null;
+   try{const c=await client();
+    for(let p=pendingClaim();p;p=pendingClaim()){const {data,error}=await c.rpc('overtime_claim_guest_run',{p_run:p.id});if(error)throw error;
+     last=data||{posted:false,reason:'unknown_run'};
+     if(last.reason==='expired'||last.reason==='unknown_run'||last.reason==='not_qualified'){dropClaim(p.id);continue;}
+     writeClaims([]);return last;}
+    return last;}
    catch{return {posted:false,reason:'offline'};}},
   // An email sign-in link lands here with the login in the address. Loading the library saves it the same way
   // app.html does, so the player counts as signed in. Resolves true when that happened.
@@ -83,10 +95,10 @@ export function createBoard({build=0,client=defaultClient,storage=globalThis.loc
    if(mine&&mine.guest){if(!mine.id)return {posted:false,reason:'signed_out'};
     try{const d=await guestRpc('overtime_guest_finish_run',numbers(mine.id,{seconds,kills,level,bosses}));
      if(!d||!d.held)return {posted:false,reason:'signed_out',qualifies:false,rank:d&&d.rank||null};
-     // One held time per device: a better time already waiting is kept, so signing up always posts the best one.
-     const held=pendingClaim(),keep=!!held&&Number(held.seconds)>Number(d.seconds);
-     if(!keep)holdClaim({id:mine.id,seconds:Number(d.seconds),rank:d.rank});
-     return {posted:false,reason:'signed_out',qualifies:true,rank:d.rank,seconds:Number(d.seconds),claim:keep?held.id:mine.id};}
+     // Kept alongside any other held times; signing in posts the best one still good. The sign-up link carries
+     // this run, which the end screen promises is held for 30 minutes (and works from another browser).
+     holdClaim({id:mine.id,seconds:Number(d.seconds),rank:d.rank});
+     return {posted:false,reason:'signed_out',qualifies:true,rank:d.rank,seconds:Number(d.seconds),claim:mine.id};}
     catch{return {posted:false,reason:'signed_out'};}}
    if(!signedIn())return {posted:false,reason:'signed_out'};
    if(!mine||!mine.id)return {posted:false,reason:'offline'};
