@@ -99,7 +99,9 @@ assert.ok(app.includes("a.href='auth.html?next=on-the-clock&claim='+encodeURICom
 assert.ok(app.includes("if(!r||!r.qualifies||!r.claim){label('NOT POSTED · LOG IN BEFORE YOUR NEXT RUN');return;}"));
 assert.ok(app.includes("$('endBoard').hidden=!g.endless;$('endClaim').hidden=true;"),'hidden on every new end screen');
 assert.ok(app.includes("board.rememberClaim(c);q.delete('claim');history.replaceState("),'the id is taken off the address');
-assert.ok(app.includes('claimHeldTime();')&&app.includes('board.signInFromUrl().then(()=>board.claimPending())'));
+assert.ok(app.includes('claimHeldTime();'));
+// The email sign-in is finished on every visit, not only when a time is held (Codex review on PR 161).
+assert.ok(app.includes("function claimHeldTime(){\n board.signInFromUrl().then(signed=>{if(signed)refreshWho();return board.pendingClaim()?board.claimPending():null;})"));
 assert.ok(!/—/.test(app.slice(app.indexOf('function claimHeldTime'),app.indexOf('claimHeldTime();')))&&!/—/.test(html));
 
 // 8. The sign-in page: back to the game with the claim, for Google and email links alike; only a real id passes.

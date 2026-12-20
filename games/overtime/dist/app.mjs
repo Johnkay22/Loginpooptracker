@@ -108,10 +108,11 @@ function showBoard(message){logEvent('overtime_board_open',{signed_in:board.sign
  }).catch(()=>{if(!$('board').hidden){list.innerHTML='';note.textContent='The leaderboard is on a break. Try again in a bit.';}});
 }
 $('boardBtn').onclick=()=>showBoard();$('endBoard').onclick=()=>showBoard();$('boardBack').onclick=()=>{$('board').hidden=true;};
-// Build 36: back from signing up with a held time. Finish an email sign-in if the link brought one, then post the
-// time and open the board with the result. If the board can't be reached, the time stays held for the next visit.
-function claimHeldTime(){if(!board.pendingClaim())return;
- board.signInFromUrl().then(()=>board.claimPending()).then(r=>{if(!r)return;
+// Build 36: back from signing in. An email sign-in link brings the login in the address, so finish it first, on
+// every visit (a plain LOG IN by email lands here too, with no held time). Then, if a time is held, post it and
+// open the board with the result. If the board can't be reached, the time stays held for the next visit.
+function claimHeldTime(){
+ board.signInFromUrl().then(signed=>{if(signed)refreshWho();return board.pendingClaim()?board.claimPending():null;}).then(r=>{if(!r)return;
   if(r.reason==='offline'){showToast('COULD NOT REACH THE LEADERBOARD · YOUR TIME IS STILL HELD',4);return;}
   refreshWho();
   const msg=r.posted?'Your '+format(Number(r.seconds))+' is posted.'+(r.rank?' You are '+ordinal(r.rank)+' on the leaderboard.':'')
