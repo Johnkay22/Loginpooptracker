@@ -221,11 +221,17 @@ function appRedirectUrl() {
   return new URL(APP_URL, window.location.href).href;
 }
 /* Build 30+: the game links here with ?next=on-the-clock (or legacy ?next=overtime) so players land back in the game after logging in.
-   Only known pages are allowed. Email links still go to the app. */
+   Only known pages are allowed. Dec 2026: email links follow the same rule, so a player who came from the game goes back to it.
+   A logged-out top 10 time comes along as ?claim=<run id> (only a well-formed id is passed on), and the game posts it after sign-in.
+   The link carries it because an email link can open in a different browser than the one the run was played in. */
 function afterSignInUrl() {
-  var next = new URLSearchParams(window.location.search).get("next");
+  var q = new URLSearchParams(window.location.search);
+  var next = q.get("next");
   if (next === "on-the-clock" || next === "overtime") {
-    return new URL("on-the-clock", window.location.href).href;
+    var url = new URL("on-the-clock", window.location.href);
+    var claim = q.get("claim");
+    if (claim && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claim)) url.searchParams.set("claim", claim);
+    return url.href;
   }
   return appRedirectUrl();
 }
@@ -307,7 +313,7 @@ async function sendMagic(){
   var email = (emailInput.value || "").trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setStatus("Enter a valid email address.", false); return; }
   sendBtn.disabled = true; setStatus("Sending your link...", true);
-  var res = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: appRedirectUrl() } });
+  var res = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: afterSignInUrl() } });
   sendBtn.disabled = false;
   if (res.error) { setStatus("Could not send the link: " + res.error.message, false); return; }
   setStatus("Link sent. Check your inbox (and spam) and click it on this device.", true);

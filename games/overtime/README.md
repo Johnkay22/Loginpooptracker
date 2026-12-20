@@ -15,6 +15,9 @@ Requirements: Node 20 or newer, and Python 3 with Pillow (the build re-encodes t
 
 What the build does (`tools/build-single-file.mjs`): bundles and minifies the modules with esbuild, re-encodes the PNG sprites to WebP at the same size, inlines every file in `dist/assets/sfx/`, `dist/assets/icons/`, `dist/assets/menu/`, `dist/assets/cabinet/` and `dist/assets/end/` as data URIs (in the code, the page and the stylesheet), inlines the stylesheet, and adds a noindex tag. Passing a password instead of `--plain` produces the old encrypted, password-gated page using `tools/gate.html` (not used since Build 10).
 
+## Build 36: post a logged-out time after signing up
+A logged-out Survival run now gets a run id from the server too (`overtime_guest_start_run`). When it ends, the server checks the time the same way it checks signed-in runs (never longer than the real time that passed, 20 minute cap) with `overtime_guest_finish_run`. If the time would make the top 10, it is held for 30 minutes and the end screen shows YOUR TIME QUALIFIES FOR THE LEADERBOARD with a SIGN UP TO POST IT button. That button goes to `auth.html?next=on-the-clock&claim=<run id>`; Google sign-in and email links both come back to the game with the id, and the game posts it with `overtime_claim_guest_run` (signed-in only, once, within 30 minutes; it only changes the board if it beats the account's best). Database change: `supabase/migrations/20261220110000_on_the_clock_guest_claim.sql`. Tests: `tests/guest-claim.test.mjs`.
+
 ## Folder layout
 - `dist/`: the game source. `app.mjs` (screens, input, sound, drawing), `engine.mjs` (game rules), `stages.mjs`, `progress.mjs`, `scene.mjs`, `navigation.mjs`, `index.html`, `style.css`, and `assets/` (sprites, `sfx/` sounds, `icons/` the 18 custom icons, `menu/` the menu stall art and coin, `cabinet/` the promotion cabinet and its 15 shelf items).
 - `tests/`: Node test suites; `npm test` runs all of them (`tools/run-tests.mjs`).

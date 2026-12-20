@@ -18,12 +18,14 @@ assert.equal(sessionUser(store({user:{id:'u-1'}})),null,'no access token means n
 assert.equal(sessionUser({getItem:()=>'{not json'}),null);
 assert.equal(sessionUser({getItem:()=>{throw new Error('blocked')}}),null);
 
-// 2. Guests: nothing is sent, no library is loaded, and the board is read with one plain request.
+// 2. Guests: no library is loaded and the board is read with one plain request. (Build 36: a logged-out run also
+// asks for a run id with a plain request; guest-claim.test.mjs covers that. Here the server has none to give.)
 {let libraryLoads=0,requests=[];
- const b=createBoard({build:23,storage:store(null),client:()=>{libraryLoads++;return Promise.reject(new Error('no'));},fetcher:async(url,o)=>{requests.push([url,o]);return {ok:true,json:async()=>[{place:1,username:'herman',best_seconds:612.4,is_me:false}]};}});
+ const b=createBoard({build:23,storage:store(null),client:()=>{libraryLoads++;return Promise.reject(new Error('no'));},fetcher:async(url,o)=>{requests.push([url,o]);return url.endsWith('/overtime_leaderboard')?{ok:true,json:async()=>[{place:1,username:'herman',best_seconds:612.4,is_me:false}]}:{ok:false};}});
  assert.equal(b.signedIn(),false);b.warm();
  assert.equal(await b.startRun(),null);
  assert.deepEqual(await b.submitRun({seconds:99,kills:1,level:2,bosses:0}),{posted:false,reason:'signed_out'});
+ requests.length=0;
  const rows=await b.top(10);assert.equal(rows[0].username,'herman');
  assert.equal(libraryLoads,0,'guests never load the database library');
  assert.equal(requests.length,1);assert.equal(requests[0][0],SUPABASE_URL+'/rest/v1/rpc/overtime_leaderboard');

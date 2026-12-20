@@ -5,11 +5,14 @@ import {Game,WEAPONS,PASSIVES,EVOLUTIONS,RECOVERY_SECONDS,SURVIVAL,clamp} from '
 import {createBoard} from './leaderboard.mjs';
 import {ITEMS,MYSTERY,INTRO} from './mystery.mjs';import {tipsFor,takeTip,TIP_ICONS} from './tips.mjs';import {slidesFor} from './howto.mjs';import {rivalsFrom,passRivals} from './rivals.mjs';import {createVoice,VOICE_CLIPS} from './voice.mjs';import {MUSIC,hasMusic,trackFor,createMusicPlayer} from './music.mjs';import {shareMessage,sendShare} from './share.mjs';import {track as logEvent,timeBand,modeName} from './track.mjs';import {createStats,newId,visitSource} from './stats.mjs';
 // Build number sent with leaderboard times, so times from before a retune can be told apart.
-const BUILD=35;const board=createBoard({build:BUILD});
+const BUILD=36;const board=createBoard({build:BUILD});
 // Anonymous game stats for poopprofit.com/admin (stats.mjs). One page open per visit, then the timer pop-up's
 // ?from=timer is taken off the address so it never ends up in a shared link.
 const stats=createStats({build:BUILD});stats.send('page_open',{source:visitSource()});
 try{if(new URLSearchParams(location.search).has('from'))history.replaceState(null,'',location.pathname+location.hash);}catch{}
+// Build 36: a logged-out top 10 time can be posted after signing up. The sign-in page sends players back with
+// ?claim=<id>; it is remembered on this device (the server holds the time for 30 minutes) and taken off the address.
+try{const q=new URLSearchParams(location.search),c=q.get('claim');if(c!==null){board.rememberClaim(c);q.delete('claim');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}}catch{}
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
 const brandPortrait=new Image();brandPortrait.src='assets/herman-brand.jpg';const herman=new Image();herman.src='assets/herman-battle.png';const hermanWalk=new Image();hermanWalk.src='assets/herman-walk.png';const enemySheet=new Image();enemySheet.src='assets/corporate-sprites.png';
 // Build 32: Johnny's Middle Manager, one 512x768 frame like the ones on the enemy sheet.
@@ -77,12 +80,20 @@ function renderStageCard(){
 const ordinal=n=>'#'+Number(n).toLocaleString('en-US');
 function postSurvivalTime(run){
  const row=$('endBoard'),label=text=>{if(g===run)row.innerHTML=text+' <i aria-hidden="true">›</i>';};
- if(!board.signedIn()){label('NOT POSTED · LOG IN BEFORE YOUR NEXT RUN');return;}
+ $('endClaim').hidden=true;
+ // Build 36: logged out, the server checks the run like any other. A top 10 time is held for 30 minutes and the
+ // end screen offers to sign up and post it. Anything else stays not posted, as before.
+ if(!board.signedIn()){label('CHECKING YOUR TIME…');
+  board.submitRun({seconds:run.t,kills:run.kills,level:run.level,bosses:run.bossesBeaten}).then(r=>{if(g!==run)return;
+   if(!r||!r.qualifies||!r.claim){label('NOT POSTED · LOG IN BEFORE YOUR NEXT RUN');return;}
+   label('YOUR TIME QUALIFIES FOR THE LEADERBOARD'+(r.rank?' · '+ordinal(r.rank):''));
+   const a=$('endClaim');a.href='auth.html?next=on-the-clock&claim='+encodeURIComponent(r.claim);a.hidden=false;});
+  return;}
  label('POSTING YOUR TIME…');
  board.submitRun({seconds:run.t,kills:run.kills,level:run.level,bosses:run.bossesBeaten}).then(r=>{
   label(r&&r.posted&&r.rank?'YOU ARE '+ordinal(r.rank)+' ON THE LEADERBOARD':r&&r.rank?'LEADERBOARD · YOU ARE '+ordinal(r.rank):'LEADERBOARD');});
 }
-function showBoard(){logEvent('overtime_board_open',{signed_in:board.signedIn()});
+function showBoard(message){logEvent('overtime_board_open',{signed_in:board.signedIn()});
  const list=$('boardList'),note=$('boardNote'),signedIn=board.signedIn();
  $('board').hidden=false;$('board').scrollTop=0;list.innerHTML='';note.textContent='Loading…';$('boardSign').hidden=signedIn;
  board.top(10).then(rows=>{
@@ -93,10 +104,21 @@ function showBoard(){logEvent('overtime_board_open',{signed_in:board.signedIn()}
    li.append(place,name,time);list.append(li);};
   top.forEach(add);
   if(extra){const gap=document.createElement('li');gap.className='bd-gap';gap.textContent='· · ·';list.append(gap);add(extra);}
-  note.textContent=!rows.length?'No times yet. Be the first on the board.':signedIn?(me?'':'Finish a survival run to get on the board.'):'Log in, then finish a survival run to get on the board. Runs played while logged out can\'t be posted.';
+  note.textContent=typeof message==='string'&&message?message:!rows.length?'No times yet. Be the first on the board.':signedIn?(me?'':'Finish a survival run to get on the board.'):'Log in, then finish a survival run to get on the board. Playing logged out? Make the top 10 and you get 30 minutes to sign up and post your time.';
  }).catch(()=>{if(!$('board').hidden){list.innerHTML='';note.textContent='The leaderboard is on a break. Try again in a bit.';}});
 }
-$('boardBtn').onclick=showBoard;$('endBoard').onclick=showBoard;$('boardBack').onclick=()=>{$('board').hidden=true;};
+$('boardBtn').onclick=()=>showBoard();$('endBoard').onclick=()=>showBoard();$('boardBack').onclick=()=>{$('board').hidden=true;};
+// Build 36: back from signing up with a held time. Finish an email sign-in if the link brought one, then post the
+// time and open the board with the result. If the board can't be reached, the time stays held for the next visit.
+function claimHeldTime(){if(!board.pendingClaim())return;
+ board.signInFromUrl().then(()=>board.claimPending()).then(r=>{if(!r)return;
+  if(r.reason==='offline'){showToast('COULD NOT REACH THE LEADERBOARD · YOUR TIME IS STILL HELD',4);return;}
+  refreshWho();
+  const msg=r.posted?'Your '+format(Number(r.seconds))+' is posted.'+(r.rank?' You are '+ordinal(r.rank)+' on the leaderboard.':'')
+   :r.reason==='not_a_best'?'Your best on this account is already '+format(Number(r.best))+', so that one stays on the board.'
+   :r.reason==='expired'?'That time was held for 30 minutes and has expired. Log in before your next run so it posts automatically.':'';
+  if(msg)showBoard(msg);});}
+claimHeldTime();
 function workshop(){$('recovery').hidden=true;for(let id of ['start','end','upgrade','pauseScreen','hud','bombBtn','loadout','combo','boost'])$(id).hidden=true;g=null;$('workshop').hidden=false;$('workshop').scrollTop=0;
  // Build 21: Break Room from Johnny's mockup. Perk rows with a buy button, weapon tiles, a switch for hard mode.
  $('workBank').textContent=progress.credits.toLocaleString('en-US');$('perkChoices').innerHTML='';
@@ -372,7 +394,7 @@ function finish(text){$('recovery').hidden=true;let earned=settle(progress,g);sa
  $('nextStage').hidden=!hasNext;
  $('again').innerHTML=`<b>${hasNext?'REPLAY':won?'PLAY AGAIN':'TRY AGAIN'}</b><span>${stageName}</span><i aria-hidden="true">→</i>`;
  $('home').textContent=hasNext?'Back to briefing':'MAIN MENU';
- $('receipt').classList.toggle('surv',g.endless);$('endBoard').hidden=!g.endless;shareLabel(g.endless?'SHARE MY TIME':won?'SHARE THE WIN':'CHALLENGE A FRIEND');
+ $('receipt').classList.toggle('surv',g.endless);$('endBoard').hidden=!g.endless;$('endClaim').hidden=true;shareLabel(g.endless?'SHARE MY TIME':won?'SHARE THE WIN':'CHALLENGE A FRIEND');
  if(g.endless){postSurvivalTime(g);
   // Build 19: survival. Time survived is the score; the line under the headline says what ended the run.
   const k=g.killedBy,who=!k?'':k.boss?(k.slam?bossName+"'s slam":bossName):{worker:'An office drone',runner:'A runner',guard:'An HR guard',exec:'An executive'}[k.type]||'The swarm';

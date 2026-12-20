@@ -1,5 +1,7 @@
-// Build 23: survival leaderboard. Talks to the Poop Profit database through three server functions
+// Build 23: survival leaderboard. Talks to the Poop Profit database through server functions
 // (supabase/migrations/20261115110043_overtime_survival_leaderboard.sql). The game never touches the table.
+// Build 36: logged-out runs get a run id too, and a top 10 time is held 30 minutes so it can be posted after signing
+// up (supabase/migrations/20261220110000_on_the_clock_guest_claim.sql).
 //   - Guests can read the board. That is a plain web request; no extra script is loaded for them.
 //   - Signed-in players (the same sign-in as the rest of poopprofit.com) get a run id when a survival run
 //     starts and hand it back with their time when it ends. The server decides whether it is a new best.
@@ -8,6 +10,10 @@ export const SUPABASE_URL='https://ukfboxemqwuwkvfglzfq.supabase.co';
 // The site's public browser key, the same one app.html uses. It only allows what the database rules allow.
 export const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVrZmJveGVtcXd1d2t2ZmdsemZxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3MDk0OTQsImV4cCI6MjA5NjI4NTQ5NH0.nXvi3ZEimwuZHfWR2DZlxX1YYzrdMe_UvZa6NkKN4Og';
 export const SESSION_KEY='sb-'+new URL(SUPABASE_URL).hostname.split('.')[0]+'-auth-token';
+// Build 36: a logged-out top 10 time is held on the server for 30 minutes so it can be posted after signing up.
+export const CLAIM_KEY='pp-otc-claim';
+export const CLAIM_MS=30*60*1000;
+const RUN_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBRARY='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; // same script the site already loads
 
 // The signed-in user, read from where the site's sign-in keeps it. null for guests.
@@ -24,11 +30,34 @@ function defaultClient(){
  });
  return libraryClient;
 }
-export function createBoard({build=0,client=defaultClient,storage=globalThis.localStorage,fetcher=(...a)=>globalThis.fetch(...a)}={}){
+export function createBoard({build=0,client=defaultClient,storage=globalThis.localStorage,fetcher=(...a)=>globalThis.fetch(...a),now=()=>Date.now()}={}){
  let run=null;
  const signedIn=()=>!!sessionUser(storage);
+ const numbers=(id,{seconds,kills,level,bosses})=>({p_run:id,p_seconds:Math.round(seconds*10)/10,p_kills:Math.floor(kills),p_level:Math.floor(level),p_bosses:Math.floor(bosses),p_build:build});
+ // Logged-out calls are plain web requests with the public key, the same way guests read the board.
+ const guestRpc=async(name,args)=>{const res=await fetcher(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify(args)});
+  if(!res.ok)throw new Error('board unavailable');return await res.json();};
+ // Build 36: the held time waiting to be claimed, kept on this device for 30 minutes.
+ const holdClaim=({id,seconds=null,rank=null})=>{if(!RUN_ID.test(String(id)))return;try{storage.setItem(CLAIM_KEY,JSON.stringify({id:String(id),seconds,rank,until:now()+CLAIM_MS}));}catch{}};
+ const dropClaim=()=>{try{storage.removeItem(CLAIM_KEY);}catch{}};
+ const pendingClaim=()=>{try{const raw=storage.getItem(CLAIM_KEY);if(!raw)return null;const p=JSON.parse(raw);
+  if(p&&RUN_ID.test(String(p.id))&&Number(p.until)>now())return p;dropClaim();return null;}catch{dropClaim();return null;}};
  return {
   signedIn,
+  pendingClaim,
+  // The sign-in page sends players back with ?claim=<id> (it may open in another browser than the run was played in,
+  // so the id travels with the link). The server decides whether it is still good.
+  rememberClaim(id){const p=pendingClaim();if(p&&p.id===String(id))return;holdClaim({id});},
+  // After signing in: post the held time. Resolves to the server's answer {posted, reason, rank, best, seconds},
+  // {posted:false, reason:'offline'} when it cannot be reached (the time stays held), or null with nothing to claim.
+  async claimPending(){const p=pendingClaim();if(!p||!signedIn())return null;
+   try{const c=await client();const {data,error}=await c.rpc('overtime_claim_guest_run',{p_run:p.id});if(error)throw error;dropClaim();return data||{posted:false,reason:'unknown_run'};}
+   catch{return {posted:false,reason:'offline'};}},
+  // An email sign-in link lands here with the login in the address. Loading the library saves it the same way
+  // app.html does, so the player counts as signed in. Resolves true when that happened.
+  async signInFromUrl(loc=globalThis.location){
+   try{if(signedIn()||!loc||!(/[#&]access_token=/.test(loc.hash||'')||/[?&]code=/.test(loc.search||'')))return false;
+    const c=await client();const {data}=await c.auth.getSession();return !!(data&&data.session);}catch{return false;}},
   // Build 30: checks the login is still good (the library refreshes it if it can) and looks up the player's
   // name. Resolves to {signedIn, name}. Offline or slow (over `wait` ms) counts as signed in with no name, so a
   // flaky connection never blocks a run.
@@ -40,18 +69,32 @@ export function createBoard({build=0,client=defaultClient,storage=globalThis.loc
   // Get the library ready ahead of the first run so starting a run is quick.
   warm(){if(signedIn())client().catch(()=>{});},
   // Call when a survival run starts. Resolves to the run id, or null for guests and when offline.
-  startRun(){run=null;if(!signedIn())return Promise.resolve(null);const mine=run={id:null};
+  // Build 36: logged-out players get a run id too (overtime_guest_start_run), so a top 10 time can be checked the
+  // same way and claimed after signing up. Resolves to the run id, or null when offline.
+  startRun(){run=null;
+   if(!signedIn()){const mine=run={id:null,guest:true};
+    return guestRpc('overtime_guest_start_run',{}).then(id=>{mine.id=typeof id==='string'?id:null;return mine.id;}).catch(()=>null);}
+   const mine=run={id:null};
    return client().then(c=>c.rpc('overtime_start_run')).then(({data,error})=>{if(error)throw error;mine.id=data||null;return mine.id;}).catch(()=>null);},
   // Call when that run ends. Resolves to {posted, rank, best, reason}; never throws.
+  // A logged-out run resolves to {posted:false, reason:'signed_out', qualifies, rank, claim}: when the server says the
+  // time makes the top 10, it is held for 30 minutes and `claim` is the id to post it with after signing up.
   async submitRun({seconds,kills,level,bosses}){const mine=run;run=null;
+   if(mine&&mine.guest){if(!mine.id)return {posted:false,reason:'signed_out'};
+    try{const d=await guestRpc('overtime_guest_finish_run',numbers(mine.id,{seconds,kills,level,bosses}));
+     if(!d||!d.held)return {posted:false,reason:'signed_out',qualifies:false,rank:d&&d.rank||null};
+     // One held time per device: a better time already waiting is kept, so signing up always posts the best one.
+     const held=pendingClaim(),keep=!!held&&Number(held.seconds)>Number(d.seconds);
+     if(!keep)holdClaim({id:mine.id,seconds:Number(d.seconds),rank:d.rank});
+     return {posted:false,reason:'signed_out',qualifies:true,rank:d.rank,seconds:Number(d.seconds),claim:keep?held.id:mine.id};}
+    catch{return {posted:false,reason:'signed_out'};}}
    if(!signedIn())return {posted:false,reason:'signed_out'};
    if(!mine||!mine.id)return {posted:false,reason:'offline'};
-   try{const c=await client();const {data,error}=await c.rpc('overtime_submit_run',{p_run:mine.id,p_seconds:Math.round(seconds*10)/10,p_kills:Math.floor(kills),p_level:Math.floor(level),p_bosses:Math.floor(bosses),p_build:build});if(error)throw error;return data||{posted:false,reason:'offline'};}
+   try{const c=await client();const {data,error}=await c.rpc('overtime_submit_run',numbers(mine.id,{seconds,kills,level,bosses}));if(error)throw error;return data||{posted:false,reason:'offline'};}
    catch{return {posted:false,reason:'offline'};}},
   // The top times as [{place, username, best_seconds, is_me}]. Throws when the board cannot be reached.
   async top(limit=10){
    if(signedIn()){const c=await client();const {data,error}=await c.rpc('overtime_leaderboard',{p_limit:limit});if(error)throw error;return data||[];}
-   const res=await fetcher(SUPABASE_URL+'/rest/v1/rpc/overtime_leaderboard',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},body:JSON.stringify({p_limit:limit})});
-   if(!res.ok)throw new Error('board unavailable');return await res.json();},
+   return guestRpc('overtime_leaderboard',{p_limit:limit});},
  };
 }
