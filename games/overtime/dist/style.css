@@ -250,7 +250,11 @@
 .sv3-board{margin:0;padding:5px 11px 5px 12px;border:1.5px solid #fac759;border-radius:99px;background:#0a1426cc;color:#fac759;font:800 10.5px/1 Inter,Arial,sans-serif;letter-spacing:.1em;cursor:pointer}
 .sv3-board[hidden]{display:none}.sv3-board i{font-style:normal;font-size:13px;line-height:0}
 .end-board{display:block;width:100%;margin:10px 0 0;padding:9px 10px;border:1.5px solid #fac759aa;border-radius:11px;background:#0a1426;color:#fac759;font:800 11.5px/1.2 Inter,Arial,sans-serif;letter-spacing:.08em;cursor:pointer}
-.end-board[hidden]{display:none}.end-board i{font-style:normal;font-size:14px;line-height:0}
+.end-board[hidden]{display:none}
+/* Build 36: logged-out top 10 time. Gold call to sign up and post it. */
+.end-claim{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin:8px 0 0;padding:11px 10px 10px;border:1px solid #ffe5a0;border-radius:12px;background:linear-gradient(#ffe391,#e9b84f);box-shadow:0 4px 0 #8e642b,0 8px 18px #0006;color:#141414;text-decoration:none;text-align:center}
+.end-claim[hidden]{display:none}.end-claim b{font:900 22px/1 'Barlow Condensed',Inter,Arial,sans-serif;letter-spacing:.04em}.end-claim span{font:700 11px/1.2 Inter,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.end-claim:active{transform:translateY(3px);box-shadow:0 1px 0 #8e642b}.end-board i{font-style:normal;font-size:14px;line-height:0}
 #board.boardv{padding:0;display:block;overflow:auto;z-index:12;background:linear-gradient(#0b1a33,#081426 55%,#06101f)}
 .bd{max-width:520px;min-height:100%;margin:0 auto;padding:22px 18px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;text-align:center}
 .bd-eyebrow{font:800 11px/1 Inter,Arial,sans-serif;letter-spacing:.3em;text-indent:.3em;color:#fac759}

@@ -65,8 +65,9 @@ assert.ok(app.includes("label('NOT POSTED · LOG IN BEFORE YOUR NEXT RUN')")&&!a
 assert.ok(app.includes("showToast('COULD NOT REACH THE LEADERBOARD · THIS RUN WON\\'T POST',4)"));
 assert.ok(html.includes('href="auth.html?next=on-the-clock" hidden>LOG IN TO POST YOUR TIMES</a>'));
 // The sign-in page sends game players back to the game, and only to the game.
-assert.ok(auth.includes('if (next === "on-the-clock" || next === "overtime")')&&auth.includes('return new URL("on-the-clock", window.location.href).href;'));
+assert.ok(auth.includes('if (next === "on-the-clock" || next === "overtime")')&&auth.includes('var url = new URL("on-the-clock", window.location.href);'));
 assert.ok(auth.includes('window.location.replace(afterSignInUrl());'));
-assert.ok(auth.includes('emailRedirectTo: appRedirectUrl()'),'email links still go to the app');
+// Build 36: email links follow the same rule (back to the game when the player came from it, otherwise the app).
+assert.ok(auth.includes('emailRedirectTo: afterSignInUrl()'),'email links go where the player came from');
 
 console.log('PASS: in Survival only bosses drop briefcases (executives drop a mystery item and first aid), and logged-out players hear it before the run.');
