@@ -580,3 +580,13 @@ body.btn-left #loadout{left:auto;right:12px}
 body.btn-left #boost{left:auto;right:16px}
 body.btn-left .ii-pocket{animation-name:iiNudgeL}
 @keyframes iiNudgeL{50%{transform:translateX(-6px)}}
+
+/* OPEN APP in the menu's top bar. It lives here, not in the footer, because the footer is hidden on short screens
+   (max-height 700px: most phones and a sideways iPad with the browser bars showing). */
+.sv2-top{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}.sv2-cash{justify-self:end}
+.sv2-app{position:relative;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 15px;border:1.5px solid #fac759;border-radius:999px;background:#0a1426e0;color:#fac759;font:800 13px/1 Inter,Arial,sans-serif;letter-spacing:.06em;text-decoration:none;white-space:nowrap}
+.sv2-app i{font-style:normal;font-size:17px;line-height:0}
+.sv2-app::after{content:'';position:absolute;inset:-6px -4px}
+.sv2-app:active{background:#fac75922}
+.sv2-app:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-width:359px){.sv2-app{padding:0 11px;font-size:12px;letter-spacing:.02em}}
